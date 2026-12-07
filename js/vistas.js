@@ -16,7 +16,8 @@ function estadoEn(Z, t) {
     if (e.f == null && e.e != null) return t >= e.e ? 'g' : (e.sub ? 's' : 'l');     // helio: líquido hasta el cero; C y As subliman
     if (e.f == null) return 's';
     if (t < e.f) return 's';
-    if (e.e != null && t >= e.e) return 'g';
+    if (e.e == null) return 'x';                                   // se sabe a qué temperatura funde, pero no a cuál hierve
+    if (t >= e.e) return 'g';
     return 'l';
 }
 // Partículas de Cambios de estado dentro de la casilla
