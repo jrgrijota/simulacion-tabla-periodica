@@ -240,26 +240,79 @@ function cuerpoLateral(r, y, L, puerta, dib, puertaDer) {
     return s;
 }
 function explicacionPeriodo(p) {
-    const d = PERIODOS(p), col = '#7fb2e6';
-    const r = G.movil ? { x: 0, y: 0, w: 370, h: 520 } : (p <= 3 ? ZONA.abajo() : ZONA.ancha());
+    const d = PERIODOS(p), col = '#7fb2e6', cP = colTema(col);
+    const ab = ZONA.abajo(), an = ZONA.ancha(), yb = (f) => cy(f) - 6;
+    const r = G.movil ? { x: 0, y: 0, w: 370, h: p <= 3 ? 560 : p <= 5 ? 600 : 700 } : p <= 3 ? { x: ab.x, y: ab.y, w: ab.w, h: 236 }
+        : p <= 5 ? { x: an.x, y: yb(p + 1), w: an.w, h: Math.min(300, 674 - yb(p + 1)) } : { x: an.x, y: an.y, w: an.w, h: 5 * G.P - 4 };
+    const nums = (z, iR) => capasMoeller(z).map((n, i) => i === iR ? `<tspan font-weight="800" fill="${nivCol(i + 1)}">${n}</tspan>` : n).join(', ');
+    // tramos de los periodos 4-7: [Z, capa que crece (índice), rótulo, bloque]
+    const tramos = () => { const t = [[zEn(p, 1), -1, 'crece la de fuera', 's'], [zEn(p, 12), -2, 'crece una de dentro', 'd'], [zEn(p, 18), -1, 'crece otra vez la de fuera', 'p']];
+        if (p >= 6) t.push([p === 6 ? 70 : 102, -3, 'crece otra capa, aún más de dentro', 'f']); return t.map(([z, k, l, b]) => [z, capasMoeller(z).length + k, l, b]); };
     return tarjetaExplica(r, col, d.t, (y) => {
-        let s = ''; const z0 = zEn(p, 1), z1 = zEn(p, 18);
-        if (!G.movil && p <= 3) {
-            // dibujo: el primero y el último del periodo, con sus p coronas
-            [[z0, r.x + 110], [z1, r.x + 290]].forEach(([z, xx]) => s += atomoNiveles(xx, y + 92, z, 58) + T(xx, y + 178, `${EL[z - 1].s} · ${EL[z - 1].nv.join(', ')}`, { fs: 18, w: 700, a: 'middle' }));
-            s += flecha(r.x + 176, y + 92, r.x + 224, y + 92, colTema(col), 2.4, 10);
-            s += frases(r.x + 430, y + 28, r.w - 450, d.L, col, 19, 18, 0);
-            s += boton(r.x + r.w - 220, r.y + r.h - 54, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
-        } else if (!G.movil) {
-            const dib = atomoNiveles(r.x + 100, y + 50, z1, 46, true) + T(r.x + 100, y + 122, `${EL[z1 - 1].s}: ${EL[z1 - 1].nv.join(', ')}`, { fs: 15, w: 700, a: 'middle', sys: true });
-            s += cuerpoLateral(r, y, d.L, d.puerta, dib, true);
-        } else {
-            s += atomoNiveles(80, y + 66, z1, 52, p > 4) + T(150, y + 62, EL[z1 - 1].s, { fs: 20, w: 700 }) + T(150, y + 84, EL[z1 - 1].nv.join(', '), { fs: 15, w: 600, c: C.mut, sys: true });
-            s += frases(18, y + 150, 334, d.L, col, 17, 16, 50);
-            s += boton(18, frases.fin + 6, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+        let s = '';
+        if (G.movil) {
+            s += T(18, y + 30, d.resp, { fs: T_w(d.resp, 21) > 334 ? 19 : 21, w: 700, c: cP });
+            let yy = y + 58; s += T(18, yy, d.l2, { fs: 16, c: C.claro, sys: true }); yy += 24;
+            if (d.l3) partir(d.l3, 334, 16).forEach(l => { s += T(18, yy, l, { fs: 16, c: C.claro, sys: true }); yy += 21; });
+            if (d.exc) { s += T(18, yy, d.exc, { fs: 15, c: C.exc, sys: true }); yy += 22; }
+            yy += 14;
+            if (p <= 3) {
+                const zs = []; for (let g = 1; g <= 18; g++) { const z = zEn(p, g); if (z) zs.push(z); }
+                zs.forEach((z, i) => { const xx = 50 + (i % 4) * 90, ya = yy + 32 + Math.floor(i / 4) * 112, n = capasMoeller(z).length;
+                    s += atomoCapas(xx, ya, z, 28, n - 1) + T(xx, ya + 50, EL[z - 1].s, { fs: 17, w: 700, a: 'middle' }) + T(xx, ya + 70, nums(z, n - 1), { fs: 16, a: 'middle', c: C.claro, sys: true }); });
+                yy += 32 + Math.ceil(zs.length / 4) * 112 - 20;
+            } else {
+                tramos().forEach(([z, iR, l, b]) => { const ya = yy + 34, ls = partir(l + (S.bloques ? ` · bloque ${b}` : ''), 250, 16);
+                    s += atomoCapas(44, ya, z, 30, iR) + T(92, ya - 12, `${EL[z - 1].s} · ${nums(z, iR)}`, { fs: 16, w: 600, sys: true });
+                    ls.forEach((t, j) => s += T(92, ya + 10 + j * 20, t, { fs: 16, c: nivCol(iR + 1), w: 600, sys: true }));
+                    s += T(92, ya + 10 + ls.length * 20, b === 'f' ? `fila de abajo (${p === 6 ? '57–71' : '89–103'})` : `grupos ${{ s: '1-2', d: '3-12', p: '13-18' }[b]}`, { fs: 15, c: C.mut, sys: true });
+                    yy += 64 + ls.length * 20; });
+                yy -= 10;
+            }
+            s += T(352, yy + 8, 'Dibujo no a escala', { fs: 15, a: 'end', c: C.mut, sys: true });
+            s += boton(18, Math.max(yy + 26, r.h - 58), 220, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+            return s;
         }
-        return s;
+        const puerta = boton(r.x + r.w - 72 - 222, r.y + 10, 222, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+        if (p <= 3) {
+            // cada átomo debajo de su casilla; el texto, en el hueco del centro
+            for (let g = 1; g <= 18; g++) { const z = zEn(p, g); if (!z) continue; const xx = cx(g) + G.CS / 2, n = capasMoeller(z).length;
+                s += atomoCapas(xx, y + 44, z, 28, n - 1) + T(xx, y + 100, EL[z - 1].s, { fs: 19, w: 700, a: 'middle' }) + T(xx, y + 122, nums(z, n - 1), { fs: 16, a: 'middle', c: C.claro, sys: true }); }
+            const tx = p === 1 ? cx(2) + 10 : cx(3) + 14, tw = (p === 1 ? cx(17) + G.CS : cx(12) + G.CS) - tx;
+            s += T(tx, y + 40, d.resp, { fs: T_w(d.resp, 28) > tw ? 24 : 28, w: 700, c: cP });
+            s += T(tx, y + 76, d.l2, { fs: 19, c: C.claro, sys: true });
+            s += T(tx, y + 150, 'Dibujo no a escala', { fs: 16, c: C.mut, sys: true });
+        } else {
+            // texto arriba, a lo ancho; debajo, un átomo sobre cada tramo (y el de la fila de abajo en 6-7)
+            const tx = r.x + 22, tw = r.w - 44;
+            s += T(tx, y + 30, d.resp, { fs: 26, w: 700, c: cP });
+            s += T(tx, y + 60, d.l2, { fs: 18, c: C.claro, sys: true });
+            partir(d.l3, tw, 18).slice(0, 1).forEach(l => s += T(tx, y + 88, l, { fs: 18, c: C.claro, sys: true }));
+            if (d.exc) s += T(r.x + r.w - 22, y + 60, d.exc, { fs: 16, a: 'end', c: C.exc, sys: true });
+            s += T(r.x + r.w - 22, y + 30, 'Dibujo no a escala', { fs: 15, a: 'end', c: C.mut, sys: true });
+            const ay = y + 126, tr = tramos();
+            const pos = { s: [r.x + 22 + 32, 'start'], d: [p >= 6 ? cx(6) + 30 : (cx(3) + cx(12) + G.CS) / 2, 'middle'], f: [cx(10) + 50, 'middle'], p: [(cx(13) + cx(18) + G.CS) / 2, 'middle'] };
+            tr.forEach(([z, iR, l, b]) => {
+                const [xx, al] = pos[b], lx = al === 'start' ? r.x + 22 : xx;
+                s += atomoCapas(xx, ay, z, b === 'f' ? 24 : 28, iR);
+                const et = [[EL[z - 1].s + ' · ' + nums(z, iR), C.txt, 700], ...partir(l, 230, 16).map(t => [t, nivCol(iR + 1), 600]),
+                    [b === 'f' ? `en la fila de abajo (${p === 6 ? '57–71' : '89–103'})` : `grupos ${{ s: '1-2', d: '3-12', p: '13-18' }[b]}${S.bloques ? ' · bloque ' + b : ''}`, C.mut, 500]];
+                if (b === 'f' && S.bloques) et[et.length - 1][0] += ' · bloque f';
+                et.forEach(([t, c, w], i) => s += T(lx, ay + 46 + i * 19, t, { fs: 16, w, a: al, c, sys: i > 0 }));
+            });
+        }
+        return s + puerta;
     });
+}
+const f6 = (p) => p === 6 ? 6 : 7;   // fila del hueco 57–71 / 89–103
+// Átomo de Moeller con sus capas como coronas; la que crece, resaltada y con su número
+function atomoCapas(x, y, z, R, iR) {
+    const cp = capasMoeller(z), n = cp.length; let s = '';
+    for (let i = n; i >= 1; i--) {
+        const r = R * (0.25 + 0.75 * i / n), c = nivCol(i), on = i - 1 === iR;
+        s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${hexA(NIV[i], on ? .14 : .04)}" stroke="${c}" stroke-width="${on ? 7 : 5}" stroke-opacity="${on ? .35 : .12}" filter="url(#suave)"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="${on ? 2.6 : 1.4}" opacity="${on ? 1 : .35}"/>`;
+    }
+    return s + `<circle cx="${x}" cy="${y}" r="${Math.max(3, R * .1)}" fill="url(#nucleo)" stroke="${C.ink}" stroke-width="1"/>`;
 }
 // Átomo con todos sus niveles como coronas difusas (corte plano)
 function atomoNiveles(x, y, z, R, sinNum) {

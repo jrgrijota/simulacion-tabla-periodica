@@ -33,7 +33,7 @@ function casillaVista(Z) {
     const elSel = s && s.t === 'el' && s.z === Z;
     let dim = null;
     if (s && s.t === 'grupo') dim = g === s.g && f <= 7 ? null : (s.g >= 3 && s.g <= 12 && g >= 3 && g <= 12 && f >= 4 && f <= 7 ? .62 : .28);
-    else if (s && s.t === 'periodo') dim = f === s.p ? null : .28;
+    else if (s && s.t === 'periodo') dim = f === s.p || (s.p === 6 && f === 9) || (s.p === 7 && f === 10) ? null : .28;
     else if (s && s.t === 'el') dim = elSel ? null : (S.vista === 'familias' ? .28 : .45);
     else if (s && s.t === 'lan') dim = f > 7 ? null : .3;
     const o = { giro, sel: elSel };
@@ -52,8 +52,8 @@ function casillaVista(Z) {
 function dibujarTabla() {
     let s = '';
     for (let Z = 1; Z <= 118; Z++) s += casillaVista(Z);
-    const dimF = S.sel && S.sel.t !== 'lan' ? .28 : null;
-    s += huecoF(6, '57–71', dimF) + huecoF(7, '89–103', dimF);
+    const dimF = S.sel && S.sel.t !== 'lan' ? .28 : null, pS = S.sel && S.sel.t === 'periodo' ? S.sel.p : 0;
+    s += huecoF(6, '57–71', pS === 6 ? null : dimF) + huecoF(7, '89–103', pS === 7 ? null : dimF);
     if (S.vista === 'familias' && S.metales && !S.bloques) s += escalera(!!S.sel);
     // marcas de lo tocado
     const sel = S.sel;
@@ -64,7 +64,12 @@ function dibujarTabla() {
         if (sel.g >= 3 && sel.g <= 12) s += `<rect x="${cx(Math.max(3, G.g0)) - 10}" y="${cy(4) - 10}" width="${(Math.min(12, G.g1) - Math.max(3, G.g0) + 1) * G.P + 14}" height="${4 * G.P + 14 - (G.P - G.CS)}" rx="18" fill="none" stroke="${colTema(FAM.tra[1])}" stroke-width="2" stroke-dasharray="7 6" opacity=".8"/>`;
         if (sel.g === 1) s += `<rect x="${cx(1) - 6}" y="${cy(1) - 6}" width="${G.CS + 12}" height="${G.P + 2}" rx="14" fill="none" stroke="${C.exc}" stroke-width="2.4" stroke-dasharray="6 5"/>`;
     }
-    if (sel && sel.t === 'periodo') { const n = N_PER[sel.p - 1]; s += `<rect x="${G.X0 - 4}" y="${cy(sel.p) - 5}" width="${(G.g1 - G.g0 + 1) * G.P - 1}" height="${G.CS + 10}" rx="12" fill="none" stroke="${colTema('#7fb2e6')}" stroke-width="2.6"/>`; }
+    if (sel && sel.t === 'periodo') {
+        const fr = (f) => `<rect x="${G.X0 - 4}" y="${cy(f) - 5}" width="${(G.g1 - G.g0 + 1) * G.P - 1}" height="${G.CS + 10}" rx="12" fill="none" stroke="${colTema('#7fb2e6')}" stroke-width="2.6"/>`;
+        s += fr(sel.p);
+        if (sel.p >= 6) { const f = sel.p === 6 ? 9 : 10, x0 = cx(Math.max(3, G.g0)), x1 = cx(Math.min(17, G.g1)) + G.CS; if (x1 > x0) s += `<rect x="${x0 - 5}" y="${cy(f) - 5}" width="${x1 - x0 + 10}" height="${G.CS + 10}" rx="12" fill="none" stroke="${colTema('#7fb2e6')}" stroke-width="2" stroke-dasharray="6 5"/>`; }
+        if (sel.p === 5 && visible(10)) s += `<circle cx="${cx(10) + G.CS - 9}" cy="${cy(5) + 9}" r="${G.movil ? 4 : 6}" fill="${C.exc}" stroke="${C.ink}" stroke-width="1.4"/>`;
+    }
     if (sel && sel.t === 'el') {
         const [f, g] = pos(sel.z);
         if (visible(g)) s += `<rect x="${cx(g) - 6}" y="${cy(f) - 6}" width="${G.CS + 12}" height="${G.CS + 12}" rx="14" fill="none" stroke="${C.cam}" stroke-width="3"/>`;

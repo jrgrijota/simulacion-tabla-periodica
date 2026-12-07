@@ -95,12 +95,14 @@ const PROP_D = { f: ['funde a', '°C'], den: ['densidad', 'g/cm³'], cond: ['con
 
 // ── Periodos ──
 const N_PER = [2, 8, 8, 18, 18, 32, 32];
+// Tarjeta del periodo (debate de la mesa, 2026-12-07): una sola idea, «mismo número de capas»;
+// capas con el diagrama de Moeller y verbo «crece» (nunca «se llena»: la capa 4 del Kr admite 32).
 const PERIODOS = (p) => ({
-    t: `Periodo ${p} · ¿Por qué ${N_PER[p - 1] === 2 ? 'solo 2 elementos' : N_PER[p - 1] + ' elementos'}?`,
-    L: [[`Todos tienen ${p} ${p === 1 ? 'nivel' : 'niveles'}`, 'con electrones: el periodo es el nivel más alto ocupado'],
-        ['De una casilla a la siguiente:', 'un protón y un electrón más'],
-        ['El periodo acaba', 'cuando la última capa se llena (gas noble)'],
-        [`Caben ${N_PER[p - 1]}:`, p === 1 ? 'el nivel 1 solo admite 2 electrones' : p <= 3 ? 's y p: 2 + 6' : p <= 5 ? 's, d y p: 2 + 10 + 6' : 's, f, d y p: 2 + 14 + 10 + 6']],
+    t: `Periodo ${p} · ¿Qué tienen en común?`,
+    resp: p === 1 ? 'H y He tienen 1 capa con electrones' : `Todos tienen ${p} capas con electrones`,
+    l2: 'Cada casilla: 1 protón y 1 electrón más',
+    l3: p <= 3 ? '' : p <= 5 ? 'Es más larga que la 2 y la 3: en el centro crece una capa de dentro' : 'Es más larga que la 4 y la 5: en 14 casillas de la fila de abajo crece otra capa, aún más de dentro',
+    exc: p === 5 ? 'excepción · átomo real: Pd 2, 8, 18, 18' : p === 7 ? 'átomo real: sin medir (Cn, Og)' : '',
     puerta: ['Ver cómo se llenan ↗', 'configuracion-electronica/?z=' + [2, 10, 18, 36, 54, 86, 118][p - 1]],
 });
 
