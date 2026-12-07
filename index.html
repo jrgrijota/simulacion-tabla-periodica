@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La tabla de SimulaCiencia — Tabla periódica interactiva</title>
+    <!-- Página pública de esta simulación: simulaciencia.es. Esta dirección (github.io) es la que carga la web dentro de un iframe; la canónica evita que los buscadores la indexen como página aparte. -->
+    <meta name="description" content="Tabla periódica interactiva para proyectar en clase: toca un grupo, un periodo o una casilla y la tabla te explica por qué es así. Estado a cualquier temperatura, historia de los descubrimientos, usos, isótopos y otras tablas.">
+    <link rel="canonical" href="https://simulaciencia.es/simulaciones/tabla-periodica/">
+    <script src="js/i18n.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/estilo-juego.css">
+    <link rel="stylesheet" href="css/escena-comun.css">
+    <link rel="stylesheet" href="css/escena.css?v=1">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="js/estadisticas.js" data-sim="sim-tabla-periodica"></script>
+    <!-- Sello simulaciencia.es: en escritorio, js/escena.js lo gira en vertical a la derecha de la escena; en móvil queda abajo -->
+    <script src="js/sello.js" data-contenedor="main.simulation-panel" data-esquina="br" data-margen-derecho="14"></script>
+</head>
+<body>
+    <!-- Tema guardado, antes de pintar: Pizarra (oscuro) por defecto; ?tema=simulaciencia|claro|oscuro|contraste manda -->
+    <script>(function(){var t=null;try{t=localStorage.getItem('sim-tabla-periodica-tema');}catch(e){}var q={simulaciencia:'marca',marca:'marca',claro:'light',contraste:'contrast',oscuro:'dark'}[new URLSearchParams(location.search).get('tema')];if(q)t=q;var c=document.body.classList;if(t==='marca')c.add('theme-light','theme-marca');else if(t==='light'||t==='contrast')c.add('theme-'+t);})();</script>
+
+    <!-- ── CABECERA COMÚN ─────────────────────────────────────── -->
+    <header class="barra-sup">
+        <div class="marca-sim">
+            <svg class="header-icon-svg" width="42" height="42" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1.2" y="1.2" width="37.6" height="37.6" rx="11" fill="#1f5d8c" stroke="#071a2b" stroke-width="2.4"/><rect x="6" y="6" width="12.5" height="12.5" rx="3.4" fill="#ff8a7a" fill-opacity=".55" stroke="#ff8a7a" stroke-width="1.8"/><rect x="21.5" y="6" width="12.5" height="12.5" rx="3.4" fill="#ffc46b" fill-opacity=".55" stroke="#ffc46b" stroke-width="1.8"/><rect x="6" y="21.5" width="12.5" height="12.5" rx="3.4" fill="#7fb2e6" fill-opacity=".55" stroke="#7fb2e6" stroke-width="1.8"/><rect x="21.5" y="21.5" width="12.5" height="12.5" rx="3.4" fill="#7fdcff" fill-opacity=".55" stroke="#7fdcff" stroke-width="1.8"/></svg>
+            <h1>La tabla de SimulaCiencia</h1>
+        </div>
+        <div class="carril vistas" role="tablist" aria-label="Vista">
+            <button type="button" class="carril-btn" data-vista="familias" role="tab" aria-selected="true">Familias</button>
+            <button type="button" class="carril-btn" data-vista="estado" role="tab" aria-selected="false">Estado</button>
+            <button type="button" class="carril-btn" data-vista="descubrimiento" role="tab" aria-selected="false">Descubrimiento</button>
+            <button type="button" class="carril-btn" data-vista="diaria" role="tab" aria-selected="false"><span class="solo-largo">En la vida diaria</span><span class="solo-corto">Vida diaria</span></button>
+            <button type="button" class="carril-btn" data-vista="otras" role="tab" aria-selected="false">Otras tablas</button>
+        </div>
+        <div class="botones-sup">
+            <button id="btn-pantalla" type="button" class="boton-suelto boton-redondo" title="Pantalla completa" aria-label="Pantalla completa"><span aria-hidden="true">⛶</span></button>
+            <button id="btn-enlace" type="button" class="boton-suelto boton-redondo" aria-expanded="false" title="Copia un enlace que abre la simulación tal como está ahora" aria-label="Enlace para clase"><span aria-hidden="true">🔗</span></button>
+            <button id="btn-ayuda" type="button" class="boton-suelto boton-redondo" aria-expanded="false" aria-controls="panel-ayuda" title="Cómo usar la tabla" aria-label="Cómo usar la tabla">?</button>
+            <button id="btn-retos" type="button" class="boton-suelto boton-retos" aria-expanded="false" aria-controls="panel-retos"><span aria-hidden="true">★</span> <span class="btn-retos-txt">Retos</span></button>
+            <button id="theme-btn" class="theme-btn" title="Ajustes" aria-label="Ajustes" aria-expanded="false">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58
+                    c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96
+                    c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84
+                    c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33
+                    c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58
+                    C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61
+                    l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94
+                    l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54
+                    c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32
+                    c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z
+                    M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                </svg>
+            </button>
+            <div id="theme-panel" class="theme-panel" aria-hidden="true">
+                <label class="check-row" for="check-pantalla">
+                    <input type="checkbox" id="check-pantalla">
+                    <span>Pantalla completa</span>
+                </label>
+                <p class="theme-panel-title">Tema visual</p>
+                <div class="theme-options">
+                    <button class="theme-opt" data-theme="marca"><span class="theme-swatch marca-swatch"></span>SimulaCiencia</button>
+                    <button class="theme-opt active" data-theme="dark"><span class="theme-swatch dark-swatch"></span>Oscuro</button>
+                    <button class="theme-opt" data-theme="light"><span class="theme-swatch light-swatch"></span>Claro</button>
+                    <button class="theme-opt" data-theme="contrast"><span class="theme-swatch contrast-swatch"></span>Alto contraste</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── FILA DE CONTEXTO: frase guía · interruptores o acción de la vista ── -->
+    <div class="barra-sus">
+        <p id="frase" class="sus-info" aria-live="off"></p>
+        <div id="acciones" class="acciones-sim"></div>
+    </div>
+
+    <div class="app-container">
+        <main class="simulation-panel">
+            <div id="escena" class="escena">
+                <svg id="lienzo" class="lienzo-tabla" viewBox="0 0 1330 680" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Tabla periódica: toca un grupo, un periodo o una casilla"></svg>
+            </div>
+            <div id="anuncio" class="sr-only" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <!-- ── CÓMO USAR LA TABLA (?) ── -->
+    <div id="panel-ayuda" class="panel-flotante panel-ayuda" hidden>
+        <div class="panel-cab"><h2>Cómo usar la tabla</h2><button type="button" class="boton-cerrar" data-cerrar="panel-ayuda" aria-label="Cerrar">✕</button></div>
+        <p><strong>Todo se explica al tocarlo.</strong> Los números de arriba son los <strong>grupos</strong> (columnas) y los de la izquierda los <strong>periodos</strong> (filas). Toca uno, o una casilla, y la tabla apaga lo demás y lo explica en grande. En la ficha de un elemento se toca cada dato: el número atómico, el símbolo, la masa, los electrones por nivel, su estado, quién lo descubrió y su uso. Vuelve a tocar, pulsa ✕ o Esc para cerrar.</p>
+        <ul class="key-ideas">
+            <li><strong>Familias:</strong> colores por familias; con «Bloques s, p, d, f», por el orbital que se está llenando (colores de Configuración electrónica). La línea en escalera separa metales y no metales. Disposición de la IUPAC: lutecio y laurencio en el grupo 3. Del 104 en adelante, borde discontinuo: sus propiedades son previstas, no medidas.</li>
+            <li><strong>Estado:</strong> sólido, líquido o gas a la temperatura del termómetro y a 1 atm. La escala está comprimida. El helio no se solidifica a 1 atm; el carbono y el arsénico pasan de sólido a gas (subliman). Puntos de fusión y ebullición del CRC Handbook (2016). El astato, el francio y los del 100 en adelante nunca se han podido medir.</li>
+            <li><strong>Descubrimiento:</strong> año en que cada elemento se descubrió o se aisló (o se identificó su compuesto, cuando fue antes). En 1869, los huecos que dejó Mendeléyev. Cada casilla lleva la bandera del país (con las fronteras de hoy) donde se descubrió; por ejemplo, en España, el wolframio (hermanos Elhuyar, 1783), y el platino lo describió Antonio de Ulloa (1748). El vanadio lo halló antes del Río en México (1801), pero se retractó.</li>
+            <li><strong>En la vida diaria:</strong> un uso cotidiano de cada elemento, qué hay dentro de un móvil y el riesgo de suministro (índice de 1 a 10 del Servicio Geológico Británico, recogido por la Real Sociedad de Química).</li>
+            <li><strong>Otras tablas:</strong> la tabla larga de 32 columnas, la de los isótopos (NUBASE 2020: unos 3100 núcleos con su semivida medida), el origen de los elementos (según Jennifer Johnson, 2019; aproximado) y seis tablas históricas. Cada una se amplía con ⤢ y se cierra con ✕ o Esc.</li>
+            <li><strong>Masas atómicas:</strong> IUPAC. Entre corchetes, el número másico del isótopo más duradero, para los elementos sin isótopos estables.</li>
+        </ul>
+        <div class="card piensa">
+            <h3>Piensa y comprueba</h3>
+            <details><summary>¿Está ordenada por masa?</summary><p>No: por número atómico, el número de protones. Por eso el telurio (127,6) va antes que el yodo (126,9), y el cobalto antes que el níquel. Mira la tabla de Moseley en Otras tablas.</p></details>
+            <details><summary>¿El hidrógeno es un metal alcalino?</summary><p>No. Está en el grupo 1 por su electrón (1s¹), pero es un gas. Toca el «1» de arriba.</p></details>
+            <details><summary>¿Todos los metales son sólidos?</summary><p>No: el mercurio es líquido a 25 °C, y a 37 °C también el galio y el cesio. Pon el termómetro en 37 °C en la vista Estado.</p></details>
+            <details><summary>¿Un isótopo es otro elemento?</summary><p>No: es el mismo elemento con otro número de neutrones. En la tabla de los isótopos, cada fila es un elemento con todos sus isótopos.</p></details>
+        </div>
+    </div>
+
+    <!-- ── RETOS (ocultos por defecto) ──────────────────── -->
+    <aside id="panel-retos" class="panel-retos" hidden aria-labelledby="titulo-retos">
+        <div class="panel-cab"><h2 id="titulo-retos">Retos <small id="retos-modo" class="retos-modo"></small></h2><button type="button" class="boton-cerrar" data-cerrar="panel-retos" aria-label="Cerrar">✕</button></div>
+        <ol id="lista-retos" class="lista-retos"></ol>
+        <p class="nota">Se guardan en este navegador, sin enviar nada a ningún sitio.</p>
+        <div class="retos-botones">
+            <button type="button" id="btn-borrar" class="boton-suelto boton-peligro">↺ Borrar lo conseguido</button>
+        </div>
+        <div id="confirmar-borrar" class="confirmar" hidden>
+            <p>¿Borrar los retos conseguidos en este navegador?</p>
+            <div class="retos-botones">
+                <button type="button" id="btn-borrar-si" class="boton-suelto boton-peligro">Sí, borrar</button>
+                <button type="button" id="btn-borrar-no" class="boton-suelto">Cancelar</button>
+            </div>
+        </div>
+    </aside>
+
+    <script src="js/escena-comun.js"></script>
+    <script src="js/parametros.js"></script>
+    <script src="js/retos-comun.js"></script>
+    <script src="js/retos.js?v=1"></script>
+    <script src="js/datos.js?v=1"></script>
+    <script src="js/dibujo.js?v=1"></script>
+    <script src="js/textos.js?v=1"></script>
+    <script src="js/tabla.js?v=1"></script>
+    <script src="js/vistas.js?v=1"></script>
+    <script src="js/galeria.js?v=1"></script>
+    <script src="js/escena.js?v=1"></script>
+</body>
+</html>
