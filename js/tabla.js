@@ -65,14 +65,14 @@ function escalera(dim) {
 
 // ── Sitio de las tarjetas (regla de la mesa) ──
 const ZONA = {
-    grande: () => ({ x: cx(3) - 4, y: G.Y0 - 4, w: 9 * G.P + G.CS + 8, h: 5 * G.P + 4 }),       // columnas 3-12, filas 1-5
-    hueco: () => ({ x: cx(3) - 4, y: G.Y0 - 4, w: 10 * G.P + 4, h: 3 * G.P - 4 }),            // el hueco de arriba (filas 1-3)
+    grande: () => ({ x: cx(3) + 3, y: G.Y0 - 4, w: 10 * G.P - 11, h: 5 * G.P + 4 }),       // columnas 3-12, filas 1-5
+    hueco: () => ({ x: cx(3) + 3, y: G.Y0 - 4, w: 10 * G.P - 11, h: 3 * G.P - 6 }),            // el hueco de arriba (filas 1-3)
     ancha: () => ({ x: cx(1) - 4, y: G.Y0 - 4, w: 17 * G.P + G.CS + 8, h: 3 * G.P - 4 }),     // filas 1-3, de lado a lado
     abajo: () => ({ x: cx(1) - 4, y: cy(4) - 6, w: 18 * G.P - 2, h: 4 * G.P + 2 }),            // filas 4-7
 };
 function zonaFicha(Z) {
     const [f, g] = pos(Z), w = 9 * GD.P + GD.CS + 8, h = 5 * GD.P + 4;
-    if (f >= 6) return { x: cx(3) - 4, y: GD.Y0 - 4, w, h };                                    // filas 6-10: arriba
+    if (f >= 6) return { x: cx(3) + 3, y: GD.Y0 - 4, w: 10 * GD.P - 11, h };                                    // filas 6-10: arriba
     if (g <= 8) return { x: 1330 - w - 28, y: GD.Y0 - 4, w, h };                                 // a la derecha
     if (g >= 11) return { x: cx(1) - 4, y: GD.Y0 - 4, w, h };                                    // a la izquierda
     if (f === 4) return { x: cx(1) - 4, y: cy(5) - 6, w, h };                                    // Co, Ni: debajo
@@ -248,7 +248,7 @@ function explicacionPeriodo(p) {
             // dibujo: el primero y el último del periodo, con sus p coronas
             [[z0, r.x + 110], [z1, r.x + 290]].forEach(([z, xx]) => s += atomoNiveles(xx, y + 92, z, 58) + T(xx, y + 178, `${EL[z - 1].s} · ${EL[z - 1].nv.join(', ')}`, { fs: 18, w: 700, a: 'middle' }));
             s += flecha(r.x + 176, y + 92, r.x + 224, y + 92, colTema(col), 2.4, 10);
-            s += frases(r.x + 430, y + 32, r.w - 450, d.L, col, 19, 18, 48);
+            s += frases(r.x + 430, y + 28, r.w - 450, d.L, col, 19, 18, 0);
             s += boton(r.x + r.w - 220, r.y + r.h - 54, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
         } else if (!G.movil) {
             const dib = atomoNiveles(r.x + 100, y + 50, z1, 46, true) + T(r.x + 100, y + 122, `${EL[z1 - 1].s}: ${EL[z1 - 1].nv.join(', ')}`, { fs: 15, w: 700, a: 'middle', sys: true });

@@ -230,13 +230,14 @@ function tocar(accion) {
         case 'grupo': { const g = +v; S.late = false; S.sel = S.sel && S.sel.t === 'grupo' && S.sel.g === g ? null : { t: 'grupo', g }; if (S.sel) { RETOS_ESCENA.marcar('grupo'); anunciar({ tag: 'g' + g, txt: GRUPOS[g] ? GRUPOS[g].t : TRANSICION.t }); } break; }
         case 'periodo': { const p = +v; S.late = false; S.sel = S.sel && S.sel.t === 'periodo' && S.sel.p === p ? null : { t: 'periodo', p }; if (S.sel) { RETOS_ESCENA.marcar('periodo'); anunciar({ tag: 'p' + p, txt: PERIODOS(p).t }); } break; }
         case 'dato': if (S.sel && S.sel.t === 'el') S.sel.dato = v; break;
-        case 'cerrar': if (S.ampliada) { S.ampliada = null; S.filaIso = null; S.toqueOtra = ''; } else S.sel = null; break;
+        case 'cerrar': if (S.ampliada) { S.ampliada = null; S.filaIso = null; S.toqueOtra = ''; S.origenSel = null; } else S.sel = null; break;
         case 'escalera': S.sel = S.sel && S.sel.t === 'escalera' ? null : { t: 'escalera' }; break;
         case 'lan': S.sel = S.sel && S.sel.t === 'lan' ? null : { t: 'lan' }; break;
         case 'bloques-expl': S.sel = { t: 'bloques' }; break;
         case 'T': fijarT(+v); break;
         case 'anio': fijarAnio(+v); break;
         case 'parte': S.parte = S.parte === v ? null : v; break;
+        case 'origen': S.origenSel = S.origenSel === v ? null : v; break;
         case 'otras': { const [clave, z] = v.split(':'); cambiarVista('otras', true); S.ampliada = clave; S.filaIso = z ? +z : null; S.nucSel = z && +z <= 8 ? z + '-' + (neutronesComunes(+z)) : null; S.toqueOtra = ''; S.viajeT = clave === 'larga' && !MOV_REDUCIDO ? 1 : 0; break; }
         case 'ir': window.open(URL_SIM + v, '_blank', 'noopener'); return;
         case 'nada': return;
@@ -256,7 +257,7 @@ function tocarCasilla(Z) {
 }
 function cambiarVista(v, sinRender) {
     if (!VISTAS.includes(v)) return;
-    const cambia = v !== S.vista; S.vista = v; S.ampliada = null; S.toqueOtra = '';
+    const cambia = v !== S.vista; S.vista = v; S.ampliada = null; S.toqueOtra = ''; S.origenSel = null;
     if (S.sel && S.sel.t !== 'el') S.sel = null;
     if (S.sel && S.sel.t === 'el') S.sel.dato = { familias: 'z', estado: 'estado', descubrimiento: 'desc', diaria: 'uso' }[v] || 'z';
     pararAnimaciones();
@@ -341,7 +342,7 @@ function iniciarEventos() {
 const FRASES = {
     familias: ['Tocad un número de grupo o de periodo, o una casilla: la explicación sale en grande', 'la tabla apaga lo demás y resalta lo que se explica'],
     estado: ['Moved el termómetro: cada casilla dibuja sus partículas como sólido, líquido o gas', 'a 1 atm; los elementos más pesados nunca se han podido medir'],
-    descubrimiento: ['Moved el año: aparecen los elementos según se descubrieron', 'en 1869, los huecos de Mendeléyev; con borde rojo y amarillo, los descubiertos por españoles'],
+    descubrimiento: ['Moved el año: aparecen los elementos según se descubrieron', 'en 1869, los huecos de Mendeléyev; abajo, la bandera del país donde se descubrió'],
     diaria: ['Cada casilla dibuja un uso de todos los días; tocad una para leerlo', 'cambiad a «Dentro de un móvil» o a «Riesgo de suministro»'],
     otras: ['Nueve maneras de ordenar los mismos elementos: cada una enseña algo que la tabla habitual esconde', 'menos interactivas: al tocar una casilla solo se ve el nombre del elemento'],
 };

@@ -11,7 +11,18 @@ const OTRAS = [
 ];
 const VIDA = [['estable', '#f6f1e3'], ['más de un año', '#9a6ff0'], ['días a meses', '#4c7fe0'], ['minutos a horas', '#27b3c9'], ['segundos', '#7fd88a'], ['menos de 1 s', '#f4d35e']];
 const ORIGEN = { bb: ['Big Bang', '#ffd166'], rc: ['Rayos cósmicos', '#ff7ac0'], pe: ['Estrellas pequeñas que mueren', '#5fd49a'], ma: ['Estrellas grandes que explotan', '#79b6ff'],
-    eb: ['Enanas blancas que explotan', '#c9a3ff'], en: ['Estrellas de neutrones que chocan', '#ff8a5c'], hu: ['Hechos por el ser humano', '#9fb3c4'], nd: ['Muy radiactivos: no quedan', '#55697c'] };
+    eb: ['Enanas blancas que explotan', '#c9a3ff'], en: ['Estrellas de neutrones que chocan', '#ff8a5c'], hu: ['Fabricados en laboratorio', '#9fb3c4'], nd: ['Salen del uranio y el torio', '#55697c'] };
+// Cómo se forman los elementos de cada origen (al tocar su línea de la leyenda)
+const ORIGEN_EXPL = {
+    bb: ['En los tres primeros minutos del universo', 'Todo estaba tan caliente que protones y neutrones se unieron: salieron el hidrógeno, el helio y un poco de litio. No dio tiempo a más, porque el universo se enfrió enseguida.'],
+    rc: ['Choques de partículas que cruzan el espacio', 'Los rayos cósmicos son núcleos que viajan casi a la velocidad de la luz. Al chocar con átomos de carbono, nitrógeno u oxígeno los rompen en trozos: así nacen casi todo el berilio y el boro.'],
+    pe: ['Estrellas como el Sol, al final de su vida', 'Se hinchan (gigantes rojas) y dentro los núcleos atrapan neutrones uno a uno, muy despacio. Así se forma la mitad de los elementos más pesados que el hierro, como el bario o el plomo. Después lanzan sus capas al espacio.'],
+    ma: ['Estrellas de más de 8 soles que explotan', 'En su centro unen núcleos ligeros en otros más pesados: carbono, oxígeno, neón, magnesio, silicio, azufre, calcio… hasta el hierro. Al final el centro se hunde, la estrella explota (supernova) y lo esparce todo.'],
+    eb: ['Enanas blancas que explotan enteras', 'Una enana blanca es lo que queda de una estrella pequeña. Si roba materia a una estrella vecina, explota de golpe y fabrica sobre todo hierro, níquel, cromo y manganeso.'],
+    en: ['Choque de dos estrellas de neutrones', 'Sobran tantísimos neutrones que los núcleos los atrapan muy deprisa: así nacen el oro, el platino, el yodo o el uranio. Se observó por primera vez en 2017.'],
+    hu: ['Sin átomos que duren miles de millones de años', 'Las estrellas también los forman (el tecnecio se ha visto en gigantes rojas, y el choque de estrellas de neutrones forma plutonio y más), pero se deshacen. En la Tierra solo hay trazas del tecnecio, el prometio, el neptunio y el plutonio; los que usamos, los fabricamos en reactores y aceleradores.'],
+    nd: ['Se formaron en estrellas, pero ya no queda nada de entonces', 'Se deshacen deprisa. Los pocos átomos que hay en la Tierra salen ahora mismo de la desintegración del uranio y del torio, que sí duran miles de millones de años.'],
+};
 
 // ── Miniaturas ──
 function miniTabla(x, y, cw, colorDe) {
@@ -199,18 +210,31 @@ function notaNucleo(Z, N) {
     return [`${nom[0].toUpperCase() + nom.slice(1)}: la mitad se deshace en ${vidaLarga(t)}`, `${Z} protones y ${N} neutrones`];
 }
 AMPLIADA.origen = (S) => {
-    let s = cabeceraAmpliada('El origen de los elementos', 'de dónde vienen los átomos del sistema solar',
+    let s = cabeceraAmpliada('El origen de los elementos', 'de dónde vienen los átomos de la Tierra y del sistema solar',
         [['El hidrógeno y casi todo el helio', 'vienen del Big Bang.'], ['El resto se fabricó en estrellas:', 'al vivir, al morir y al chocar.'], ['Tu calcio y tu hierro', 'salieron de estrellas que explotaron.']], 1330, 440);
     const x0 = 520, y0 = 92, cw = 42;
     for (let Z = 1; Z <= 118; Z++) {
         const [p, g] = pos(Z), x = x0 + (g - 1) * cw, y = p <= 7 ? y0 + (p - 1) * cw : y0 + 7 * cw + 10 + (p - 9) * cw; let acc = 0;
-        s += `<g class="cas-mini" data-nombre="${Z} · ${esc(Nombre(Z))}: ${esc(EL[Z - 1].o.map(([k, v]) => ORIGEN[k][0].toLowerCase() + (v < 100 ? ` (${v} %)` : '')).join(', '))}" role="button" tabindex="-1" aria-label="${esc(Nombre(Z))}">`;
+        const tiene = !S.origenSel || EL[Z - 1].o.some(([k]) => k === S.origenSel);
+        s += `<g class="cas-mini" opacity="${tiene ? 1 : .22}" data-nombre="${Z} · ${esc(Nombre(Z))}: ${esc(EL[Z - 1].o.map(([k, v]) => ORIGEN[k][0].toLowerCase() + (v < 100 ? ` (${v} %)` : '')).join(', '))}" role="button" tabindex="-1" aria-label="${esc(Nombre(Z))}">`;
         s += `<clipPath id="cl${Z}"><rect x="${x}" y="${y}" width="${cw - 4}" height="${cw - 4}" rx="6"/></clipPath><g clip-path="url(#cl${Z})">`;
         EL[Z - 1].o.forEach(([k, v]) => { const w = (cw - 4) * v / 100; s += `<rect x="${(x + acc).toFixed(1)}" y="${y}" width="${(w + .3).toFixed(1)}" height="${cw - 4}" fill="${ORIGEN[k][1]}"/>`; acc += w; });
         s += `</g><rect x="${x}" y="${y}" width="${cw - 4}" height="${cw - 4}" rx="6" fill="none" stroke="${C.ink}" stroke-width="1.2"/>` + T(x + (cw - 4) / 2, y + 25, EL[Z - 1].s, { fs: 15, w: 700, a: 'middle', c: '#0b1b2a' }) + `</g>`;
     }
-    Object.entries(ORIGEN).forEach(([k, [t, c]], i) => { const y = 250 + i * 32; s += `<rect x="40" y="${y}" width="24" height="24" rx="6" fill="${c}" stroke="${C.ink}" stroke-width="1.2"/>` + T(74, y + 18, t, { fs: 17, c: C.claro, sys: true }); });
-    s += T(40, 540, 'Cada casilla se reparte según de dónde vienen sus átomos.', { fs: 15, c: C.mut, sys: true }) + T(40, 560, 'Según el gráfico de Jennifer Johnson (2019); repartos aproximados.', { fs: 15, c: C.mut, sys: true }) + T(40, 580, 'El origen de algunos elementos aún se estudia.', { fs: 15, c: C.mut, sys: true });
+    s += T(40, 262, 'Toca uno para saber cómo se forman:', { fs: 15, w: 600, c: C.mut, sys: true });
+    Object.entries(ORIGEN).forEach(([k, [t, c]], i) => {
+        const y = 278 + i * 33, on = S.origenSel === k;
+        s += `<g class="btn-lienzo" data-accion="origen:${k}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(t)}: cómo se forman"><rect x="32" y="${y - 3}" width="420" height="30" rx="9" fill="${on ? hexA(c, .22) : 'transparent'}" stroke="${on ? colTema(c) : 'transparent'}" stroke-width="1.6"/>` +
+            `<rect x="40" y="${y}" width="24" height="24" rx="6" fill="${c}" stroke="${C.ink}" stroke-width="1.2"/>` + T(74, y + 18, t, { fs: 17, w: on ? 700 : 500, c: C.claro, sys: true }) + T(440, y + 18, on ? '✕' : '›', { fs: 17, a: 'end', c: C.mut, sys: true }) + `</g>`;
+    });
+    s += T(40, 570, 'Cada casilla se reparte según de dónde vienen sus átomos.', { fs: 15, c: C.mut, sys: true }) + T(40, 590, 'Datos de Jennifer Johnson (2019); repartos aproximados.', { fs: 15, c: C.mut, sys: true }) + T(40, 610, 'El origen de algunos elementos aún se estudia.', { fs: 15, c: C.mut, sys: true });
+    // explicación del origen tocado, debajo de la tabla
+    const ex = 520, ey = 500, ew = 1276 - 520;
+    if (S.origenSel) {
+        const [tt, tx] = ORIGEN_EXPL[S.origenSel], c = ORIGEN[S.origenSel][1], ls = partir(tx, ew - 40, 17);
+        s += `<rect x="${ex}" y="${ey}" width="${ew}" height="${54 + ls.length * 23}" rx="16" fill="${hexA(c, .12)}" stroke="${colTema(c)}" stroke-width="2"/>` + `<rect x="${ex + 18}" y="${ey + 16}" width="18" height="18" rx="5" fill="${c}" stroke="${C.ink}" stroke-width="1"/>` +
+            T(ex + 46, ey + 31, tt, { fs: 19, w: 700 }) + ls.map((l, i) => T(ex + 20, ey + 58 + i * 23, l, { fs: 17, c: C.claro, sys: true })).join('');
+    } else s += T(ex, ey + 26, 'Toca un origen de la lista para saber cómo se forman esos elementos.', { fs: 17, c: C.mut, sys: true });
     return s + rotuloToque(S, 640, 40);
 };
 AMPLIADA.triadas = (S) => {

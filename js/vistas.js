@@ -96,9 +96,49 @@ const conocido = (Z, anio) => { const a = EL[Z - 1].a; return a == null || a <= 
 // Huecos que Mendeléyev dejó: 1869 (eka-boro, eka-aluminio, eka-silicio) y 1871 (eka-manganeso)
 const prediccion = (Z) => ({ 21: 1869, 31: 1869, 32: 1869, 43: 1871 })[Z];
 const EKA = { 21: 'eka-boro', 31: 'eka-aluminio', 32: 'eka-silicio', 43: 'eka-manganeso' };
+// Bandera del país (fronteras de hoy) donde se descubrió o aisló cada elemento
+const PAIS_DE = [['París y Londres', ['fr', 'gb']], ['Uppsala y Leeds', ['se', 'gb']], ['Estocolmo y Berlín', ['se', 'de']], ['EE. UU. y Rusia', ['us', 'ru']], ['Rusia y EE. UU.', ['ru', 'us']],
+    ['Londres', ['gb']], ['Edimburgo', ['gb']], ['Cornualles', ['gb']], ['Estocolmo', ['se']], ['Uppsala', ['se']], ['Falun', ['se']], ['París', ['fr']], ['Montpellier', ['fr']],
+    ['Copenhague', ['dk']], ['Hamburgo', ['de']], ['Berlín', ['de']], ['Freiberg', ['de']], ['Colonia', ['de']], ['Heidelberg', ['de']], ['Gotinga', ['de']], ['Karlsruhe', ['de']], ['Darmstadt', ['de']],
+    ['Turku', ['fi']], ['Palermo', ['it']], ['Kazán', ['ru']], ['Dubna', ['ru']], ['Sibiu', ['ro']], ['Viena', ['at']], ['Oak Ridge', ['us']], ['Berkeley', ['us']], ['Chicago', ['us']], ['EE. UU.', ['us']],
+    ['Ginebra', ['ch']], ['Montreal', ['ca']], ['RIKEN', ['jp']], ['Bergara', ['es']], ['Sudamérica', ['es']]];
+const PAIS_N = { gb: 'Reino Unido', se: 'Suecia', fr: 'Francia', dk: 'Dinamarca', de: 'Alemania', fi: 'Finlandia', it: 'Italia', ru: 'Rusia', ro: 'Rumanía', at: 'Austria', us: 'Estados Unidos', ch: 'Suiza', ca: 'Canadá', jp: 'Japón', es: 'España' };
+function paisesDe(Z) { const d = EL[Z - 1].d || ''; const p = PAIS_DE.find(([k]) => d.startsWith(k)); return p ? p[1] : []; }
+function bandera(c, x, y, w, h) {
+    const r = (xx, yy, ww, hh, f) => `<rect x="${x + xx * w}" y="${y + yy * h}" width="${ww * w}" height="${hh * h}" fill="${f}"/>`;
+    const v3 = (a, b, d) => r(0, 0, 1 / 3, 1, a) + r(1 / 3, 0, 1 / 3, 1, b) + r(2 / 3, 0, 1 / 3 + .001, 1, d);
+    const h3 = (a, b, d) => r(0, 0, 1, 1 / 3, a) + r(0, 1 / 3, 1, 1 / 3, b) + r(0, 2 / 3, 1, 1 / 3 + .001, d);
+    const nord = (bg, cr) => r(0, 0, 1, 1, bg) + r(.3, 0, .16, 1, cr) + r(0, .4, 1, .2, cr);
+    // banda diagonal dentro del rectángulo: a = medio ancho
+    const L = (inv, c, a) => { const P = [[0, 0], [a, 0], [1, 1 - a * 2], [1, 1], [1 - a, 1], [0, a * 2]].map(([u, v]) => `${x + u * w},${y + (inv ? 1 - v : v) * h}`).join(' '); return `<polygon points="${P}" fill="${c}"/>`; };
+    let s = '';
+    switch (c) {
+        case 'es': s = r(0, 0, 1, 1, '#c60b1e') + r(0, .25, 1, .5, '#ffc400'); break;
+        case 'fr': s = v3('#2251c4', '#ffffff', '#e0283a'); break;
+        case 'it': s = v3('#159447', '#ffffff', '#d42d38'); break;
+        case 'ro': s = v3('#1d3f9e', '#fcd116', '#ce1126'); break;
+        case 'de': s = h3('#1b1b1b', '#dd0000', '#ffce00'); break;
+        case 'ru': s = h3('#ffffff', '#1c4fc4', '#d52b1e'); break;
+        case 'at': s = h3('#ed2939', '#ffffff', '#ed2939'); break;
+        case 'se': s = nord('#2a6ebb', '#fecc02'); break;
+        case 'dk': s = nord('#d0103a', '#ffffff'); break;
+        case 'fi': s = nord('#ffffff', '#1a4fa0'); break;
+        case 'ch': s = r(0, 0, 1, 1, '#e3262f') + r(.42, .18, .16, .64, '#fff') + r(.3, .4, .4, .2, '#fff'); break;
+        case 'jp': s = r(0, 0, 1, 1, '#ffffff') + `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${h * .3}" fill="#c8102e"/>`; break;
+        case 'ca': s = v3('#e3262f', '#ffffff', '#e3262f') + `<path d="M${x + w / 2} ${y + h * .2}l${h * .25} ${h * .32}l${-h * .1} 0l0 ${h * .26}l${-h * .3} 0l0 ${-h * .26}l${-h * .1} 0z" fill="#e3262f"/>`; break;
+        case 'us': for (let i = 0; i < 7; i++) s += r(0, i / 7, 1, 1 / 7 + .001, i % 2 ? '#ffffff' : '#c8283e'); s += r(0, 0, .45, 4 / 7, '#2a3f8f'); break;
+        case 'gb': s = r(0, 0, 1, 1, '#1f3f8f') + L(0, '#fff', .12) + L(1, '#fff', .12) + L(0, '#d0103a', .04) + L(1, '#d0103a', .04) + r(.42, 0, .16, 1, '#fff') + r(0, .34, 1, .32, '#fff') + r(.455, 0, .09, 1, '#d0103a') + r(0, .41, 1, .18, '#d0103a'); break;
+    }
+    return `<g>${s}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${C.ink}" stroke-width=".9" opacity=".7"/></g>`;
+}
+function banderas(Z, x, y, CS) {
+    const ps = paisesDe(Z); if (!ps.length) return '';
+    const k = CS / 63, w = 17 * k, h = 11.5 * k, gap = 3 * k, tot = ps.length * w + (ps.length - 1) * gap;
+    return ps.map((c, i) => bandera(c, x + CS / 2 - tot / 2 + i * (w + gap), y + CS - h - 4 * k, w, h)).join('');
+}
 function casillaDesc(Z, S, extra = {}) {
     const e = EL[Z - 1], a = S.anio, ok = conocido(Z, a), pr = prediccion(Z);
-    const esp = ESPANOLES.includes(Z), delRio = Z === 23 && a >= 1801 && a < 1830;
+    const delRio = Z === 23 && a >= 1801 && a < 1830;
     if (!ok && pr && a >= pr) {
         return casilla(Z, Object.assign({ col: C.cam, fondo: .08, dash: true, sinZ: true, simY: 30, simFs: 30, simC: C.cam, etiqueta: `Hueco: Mendeléyev predijo el ${EKA[Z]}`,
             dentro: () => '', sinTexto: true, extra: (x, y, CS) => T(x + CS / 2, y + CS * .58, '?', { fs: G.movil ? 20 : 32, w: 700, a: 'middle', c: C.cam }) + (G.movil ? '' : T(x + CS / 2, y + CS - 6, 'eka-' + { 21: 'B', 31: 'Al', 32: 'Si', 43: 'Mn' }[Z], { fs: 14, w: 700, a: 'middle', c: C.cam, sys: true })) }, extra));
@@ -107,8 +147,8 @@ function casillaDesc(Z, S, extra = {}) {
         extra: delRio ? ((x, y, CS) => T(x + CS / 2, y + CS - 6, 'del Río', { fs: G.movil ? 9 : 12, w: 700, a: 'middle', c: C.exc, sys: true })) : null }, extra));
     const era = ERAS[eraDe(e.a)][1];
     return casilla(Z, Object.assign({ col: era, fondo: Math.abs((e.a ?? 0) - a) <= 3 && e.a != null ? .62 : .30, txtZ: e.a == null ? 'ant.' : e.a, zc: C.claro2, etiqueta: `${Nombre(Z)}: ${e.a == null ? 'conocido desde la Antigüedad' : e.a}`,
-        sw: esp ? 3 : 1.8,
-        extra: esp ? ((x, y, CS) => `<g transform="translate(${x + CS - (G.movil ? 9 : 12)} ${y + (G.movil ? 9 : 12)})"><circle r="${G.movil ? 6 : 9}" fill="#c60b1e" stroke="${C.ink}" stroke-width="1.4"/><rect x="${G.movil ? -6 : -9}" y="${G.movil ? -2 : -3}" width="${G.movil ? 12 : 18}" height="${G.movil ? 4 : 6}" fill="#ffc400"/></g>`) : null }, extra));
+        sw: 1.8, simY: 42,
+        extra: (x, y, CS) => banderas(Z, x, y, CS) }, extra));
 }
 const HITOS = [[1600, 'Antes de 1600 solo se conocían unos pocos metales, el carbono, el azufre y el arsénico.'],
     [1669, '1669: Brand obtiene fósforo de la orina. Es el primer descubridor del que sabemos el nombre.'],
@@ -143,7 +183,7 @@ function tarjetaAnios(S) {
 function leyendaDesc() {
     const lx = G.X0 - 38, ly = cy(9) - 10; let s = '';
     ERAS.forEach(([t, c], i) => { const yy = ly + i * 24; s += `<rect x="${lx}" y="${yy}" width="16" height="16" rx="4" fill="${hexA(c, .5)}" stroke="${colTema(c)}" stroke-width="1.4"/>` + T(lx + 22, yy + 13, t.replace(' (artificiales)', ''), { fs: 15, c: C.mut, sys: true }); });
-    const yy = ly + 5 * 24 + 4; s += `<circle cx="${lx + 8}" cy="${yy + 8}" r="8" fill="#c60b1e" stroke="${C.ink}" stroke-width="1.4"/><rect x="${lx}" y="${yy + 5}" width="16" height="6" fill="#ffc400"/>` + T(lx + 22, yy + 13, 'en España', { fs: 15, c: C.mut, sys: true });
+    const yy = ly + 5 * 24 + 4; s += bandera('se', lx - 2, yy + 3, 17, 11.5) + bandera('fr', lx + 18, yy + 3, 17, 11.5) + T(lx + 40, yy + 13, 'país donde', { fs: 15, c: C.mut, sys: true }) + T(lx + 40, yy + 31, 'se descubrió', { fs: 15, c: C.mut, sys: true });
     return s;
 }
 
