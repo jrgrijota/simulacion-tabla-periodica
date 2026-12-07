@@ -91,14 +91,14 @@ function dibujarTarjeta() {
     if (S.vista === 'diaria') return tarjetaDiaria(S);
     return tarjetaFamilias(S);
 }
-function dibujarExtras() {
+function dibujarExtras(sinSello) {
     let s = '';
     if (G.movil) return s;
     if (S.vista === 'familias' && !S.bloques && S.metales) s += leyendaEscalera();
     if (S.vista === 'familias' && S.bloques) ['s', 'p', 'd', 'f'].forEach((b, i) => s += `<g class="btn-lienzo" data-accion="bloques-expl" role="button" tabindex="0" aria-label="Bloque ${b}"><rect x="${G.X0 - 38 + (i % 2) * 64}" y="${cy(9) + Math.floor(i / 2) * 64}" width="56" height="56" rx="12" fill="${hexA(BL[b], .35)}" stroke="${blCol(b)}" stroke-width="2"/>` + T(G.X0 - 10 + (i % 2) * 64, cy(9) + 38 + Math.floor(i / 2) * 64, b, { fs: 28, w: 700, a: 'middle', c: blCol(b) }) + `</g>`);
     if (S.vista === 'estado') {
         s += leyendaEstado() + recuadroRecuento(S);
-        if (S.sello) s += sello(cx(5) + 16, cy(4) + 8, '¡A 37 °C YA SON LÍQUIDOS!', 'el galio (30 °C) y el cesio (28 °C)', -4, 'sello-lienzo sello-vivo') +
+        if (S.sello && !sinSello) s += sello(cx(5) + 16, cy(4) + 8, '¡A 37 °C YA SON LÍQUIDOS!', 'el galio (30 °C) y el cesio (28 °C)', -4, 'sello-lienzo sello-vivo') +
             `<g class="sello-vivo">${flecha(cx(5) + 378, cy(4) + 34, cx(13) - 8, cy(4) + 30, C.cam, 2.6, 11)}${flecha(cx(5) + 30, cy(5) + 28, cx(1) + G.CS + 6, cy(6) + 16, C.cam, 2.6, 11)}</g>`;
     }
     if (S.vista === 'descubrimiento') s += leyendaDesc();
@@ -128,7 +128,8 @@ function prepararParticulas(sv) {
 function pintarParticulas() { partLista.forEach(b => b.p.forEach((q, i) => { b.cs[i].setAttribute('cx', q.x.toFixed(1)); b.cs[i].setAttribute('cy', q.y.toFixed(1)); })); }
 function moverParticulas(t) {
     partRAF = 0; if (!partLista.length || document.hidden) { if (partLista.length) partRAF = requestAnimationFrame(moverParticulas); return; }
-    const dt = Math.min(.05, partT0 ? (t - partT0) / 1000 : .016); partT0 = t;
+    if (partT0 && t - partT0 < 30) { partRAF = requestAnimationFrame(moverParticulas); return; }   // unas 30 veces por segundo
+    const dt = Math.min(.06, partT0 ? (t - partT0) / 1000 : .033); partT0 = t;
     const k = Math.sqrt(Math.max(20, S.T + 273.15) / 300);
     partLista.forEach(b => {
         const v0 = (b.e === 'g' ? 34 : 9) * k * b.r / 3.3, P = b.p, d = 2 * b.r;
@@ -151,6 +152,25 @@ function moverParticulas(t) {
     pintarParticulas();
     partRAF = requestAnimationFrame(moverParticulas);
 }
+// Al mover la temperatura solo cambian unas pocas casillas: se rehacen esas, el termómetro y el recuento,
+// no el lienzo entero (mucho más ligero en ordenadores lentos).
+function renderT() {
+    const sv = svgEl();
+    if (S.vista !== 'estado' || S.sel || !S._est || !sv || !sv.querySelector('#capa-tarjeta')) return render();
+    const act = document.activeElement, conSlider = act && act.dataset && act.dataset.slider;
+    const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    for (let Z = 1; Z <= 118; Z++) {
+        const e = estadoEn(Z, S.T); if (e === S._est[Z - 1]) continue;
+        S._est[Z - 1] = e; const viejo = sv.querySelector(`.cas[data-z="${Z}"]`); if (!viejo) continue;
+        tmp.innerHTML = casillaVista(Z); if (tmp.firstElementChild) viejo.replaceWith(tmp.firstElementChild);
+    }
+    sv.querySelector('#capa-tarjeta').innerHTML = dibujarTarjeta();
+    const ex = sv.querySelector('#capa-extras'); if (ex) ex.innerHTML = dibujarExtras(true);
+    if (!S.sello) sv.querySelectorAll('.sello-vivo').forEach(n => n.remove());
+    if (S.sello && !sv.querySelector('.sello-vivo')) sv.querySelector('#capa-tarjeta').insertAdjacentHTML('afterend', `<g>${dibujarExtras().slice(dibujarExtras(true).length)}</g>`);
+    rovingFoco(); prepararParticulas(sv);
+    if (conSlider) { const n = sv.querySelector(`[data-slider="${conSlider}"]`); if (n) n.focus({ preventScroll: true }); }
+}
 function render() {
     fijarPaleta();
     const sv = svgEl(); if (!sv) return;
@@ -161,11 +181,11 @@ function render() {
         else if (G.movil) { s += galeriaMovil(); alto = 70 + 5 * 220; }
         else { s += galeria(); alto = 680; }
     } else if (!G.movil) {
-        s += dibujarTabla() + dibujarExtras() + dibujarTarjeta(); alto = 680;
+        s += dibujarTabla() + `<g id="capa-extras">${dibujarExtras()}</g><g id="capa-tarjeta">${dibujarTarjeta()}</g>`; alto = 680;
     } else {
         const yT = cy(10) + G.CS + 14;
         s += dibujarTabla();
-        const tarjeta = dibujarTarjeta();
+        const tarjeta = `<g id="capa-tarjeta">${dibujarTarjeta()}</g>`;
         const hT = alturaTarjetaMovil();
         s += `<g class="hoja" transform="translate(0 ${yT})">${tarjeta}</g>`;
         alto = yT + hT + 8;
@@ -174,6 +194,7 @@ function render() {
     else { sv.setAttribute('viewBox', `0 0 ${G.movil && !S.ampliada ? 370 : 1330} ${alto}`); CV_H = alto; }
     sv.innerHTML = s;
     S.giro = false;
+    S._est = S.vista === 'estado' ? EL.map((e, i) => estadoEn(i + 1, S.T)) : null;
     prepararParticulas(sv);
     encajar();
     if (focoClave) {
@@ -246,6 +267,7 @@ function fijarT(t) {
     const antes = S.T; S.T = Math.max(T_MIN, Math.min(T_MAX, Math.round(t)));
     const ga = (x) => estadoEn(31, x) === 'l' && estadoEn(55, x) === 'l';
     if (ga(S.T) && !ga(antes) && !S.calentando) { S.sello = { t0: performance.now() }; clearTimeout(S._tSello); S._tSello = setTimeout(() => { S.sello = null; if (S.vista === 'estado') render(); }, 3200); }
+    if (S.sello && !ga(S.T)) S.sello = null;   // el sello solo mientras galio y cesio sigan líquidos
     if (estadoEn(35, S.T) === 'g' && estadoEn(80, S.T) === 'l') RETOS_ESCENA.marcar('bromo');
 }
 function fijarAnio(a) { S.anio = Math.max(ANIO_MIN, Math.min(ANIO_MAX, Math.round(a))); }
@@ -263,7 +285,7 @@ function animarDesliz(tipo) {
     const paso = (ahora) => {
         const f = Math.min(1, f0 + (ahora - t0) / dur);
         if (tipo === 'T') fijarT(tDeFrac(f)); else fijarAnio(ANIO_MIN + f * (ANIO_MAX - ANIO_MIN));
-        if (ahora - ult > 110 || f >= 1) { ult = ahora; render(); }
+        if (ahora - ult > 110 || f >= 1) { ult = ahora; tipo === 'T' ? renderT() : render(); }
         if (f < 1 && (S.calentando || S.recorriendo)) rafAnim = requestAnimationFrame(paso); else { pararAnimaciones(); render(); }
     };
     rafAnim = requestAnimationFrame(paso);
@@ -292,15 +314,14 @@ function iniciarEventos() {
         const d = e.target.closest('[data-slider]'); if (!d) return;
         pararAnimaciones(); arrastrando = true; sv.setPointerCapture(e.pointerId); moverDesliz(e); render(); e.preventDefault();
     });
-    sv.addEventListener('pointermove', (e) => { if (!arrastrando) return; moverDesliz(e); cancelAnimationFrame(rafArr); rafArr = requestAnimationFrame(render); });
+    sv.addEventListener('pointermove', (e) => { if (!arrastrando) return; moverDesliz(e); cancelAnimationFrame(rafArr); rafArr = requestAnimationFrame(S.vista === 'estado' ? renderT : render); });
     const fin = () => { if (arrastrando) { arrastrando = false; render(); } };
     sv.addEventListener('pointerup', fin); sv.addEventListener('pointercancel', fin);
     sv.addEventListener('keydown', (e) => {
         const t = e.target;
         if (t.dataset.slider) {
             const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key]; if (!d) return; e.preventDefault();
-            if (t.dataset.slider === 'T') fijarT(tDeFrac(fracT(S.T) + d * .01) + (Math.abs(d) === 1 ? 0 : 0)); else fijarAnio(S.anio + d);
-            render(); return;
+            if (t.dataset.slider === 'T') { fijarT(tDeFrac(fracT(S.T) + d * .01)); renderT(); } else { fijarAnio(S.anio + d); render(); } return;
         }
         if ((e.key === 'Enter' || e.key === ' ') && (t.dataset.accion || t.dataset.z || t.classList.contains('cas-mini') || t.dataset.nuc)) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
         if (t.classList.contains('cas')) {

@@ -28,7 +28,7 @@ function particulas(x, y, e, col, CS = G.CS) {
     if (e === 'l' || e === 'g') {
         const sup = e === 'l' ? by + h * .42 : by;              // el líquido ocupa el fondo
         if (e === 'l') s += `<path d="M${bx - 2} ${sup}h${w + 4}V${by + h + 4}H${bx - 2}Z" fill="${hexA(col, .2)}"/>`;
-        const n = e === 'l' ? 12 : 5, caja = [bx, sup, w, by + h + 2 - sup, r].map(v => v.toFixed(1)).join(',');
+        const n = e === 'l' ? 10 : 5, caja = [bx, sup, w, by + h + 2 - sup, r].map(v => v.toFixed(1)).join(',');
         s += `<g class="p-mov" data-e="${e}" data-caja="${caja}" data-k="${Math.round(x)},${Math.round(y)},${e}">`;
         for (let i = 0; i < n; i++) {
             // posición de partida repartida (luego se mueven)
@@ -55,7 +55,7 @@ function casillaEstado(Z, S, extra = {}) {
     return casilla(Z, Object.assign({ col, fondo: e === 'l' ? .34 : e === 'g' ? .20 : e === 'x' ? .10 : .16, sw: e === 'l' ? 3 : 1.6, simY: 25, simFs: 22, sinZ: true,
         simC: e === 'x' ? '#9fb3c4' : C.sym, etiqueta: `${Nombre(Z)}: ${EST[e][0].toLowerCase()}`,
         dentro: e === 'x' ? ((x, y, CS) => `<path d="M${x + 10} ${y + CS - 10}L${x + CS - 10} ${y + 32 * CS / 63}" stroke="#5a7186" stroke-width="1.4"/>`) : ((x, y, CS) => particulas(x, y, e, col, CS)),
-        extra: Z === 55 ? ((x, y, CS) => `<circle cx="${x + CS - 11}" cy="${y + 12}" r="${G.movil ? 7 : 10}" fill="#ff8a7a" stroke="${C.ink}" stroke-width="1.6"/>` + T(x + CS - 11, y + (G.movil ? 16 : 18), '!', { fs: G.movil ? 12 : 16, w: 700, a: 'middle', c: C.ink })) : null }, extra));
+    }, extra));
 }
 function recuento(t) { const r = { g: 0, l: 0, s: 0, x: 0 }; for (let z = 1; z <= 118; z++) r[estadoEn(z, t)]++; return r; }
 function tarjetaTermometro(S) {
