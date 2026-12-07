@@ -104,6 +104,27 @@ const PERIODOS = (p) => ({
     puerta: ['Ver cómo se llenan ↗', 'configuracion-electronica/?z=' + [2, 10, 18, 36, 54, 86, 118][p - 1]],
 });
 
+
+// ── Configuración electrónica (igual que la escena Configuración electrónica) ──
+// En grande, la del diagrama de Moeller (la que se explica en clase); si el átomo
+// real es distinto (NIST), se avisa en pequeño como excepción.
+const ORDEN_SUB = ['1s', '2s', '2p', '3s', '3p', '4s', '3d', '4p', '5s', '4d', '5p', '6s', '4f', '5d', '6p', '7s', '5f', '6d', '7p'];
+const CAP_SUB = { s: 2, p: 6, d: 10, f: 14 };
+const EXC_CONF = { 24: { '4s': 1, '3d': 5 }, 29: { '4s': 1, '3d': 10 }, 41: { '5s': 1, '4d': 4 }, 42: { '5s': 1, '4d': 5 }, 44: { '5s': 1, '4d': 7 }, 45: { '5s': 1, '4d': 8 },
+    46: { '5s': 0, '4d': 10 }, 47: { '5s': 1, '4d': 10 }, 57: { '4f': 0, '5d': 1 }, 58: { '4f': 1, '5d': 1 }, 64: { '4f': 7, '5d': 1 }, 78: { '6s': 1, '5d': 9 }, 79: { '6s': 1, '5d': 10 },
+    89: { '5f': 0, '6d': 1 }, 90: { '5f': 0, '6d': 2 }, 91: { '5f': 2, '6d': 1 }, 92: { '5f': 3, '6d': 1 }, 93: { '5f': 4, '6d': 1 }, 96: { '5f': 7, '6d': 1 }, 103: { '6d': 0, '7p': 1 } };
+function confMoeller(Z) { const c = []; let q = Z; for (const sb of ORDEN_SUB) { if (q <= 0) break; const n = Math.min(q, CAP_SUB[sb[1]]); c.push([sb, n]); q -= n; } return c; }
+function confReal(Z) { const ex = EXC_CONF[Z]; if (!ex) return null; const m = Object.fromEntries(confMoeller(Z)); Object.entries(ex).forEach(([sb, n]) => { m[sb] = n; }); return ORDEN_SUB.filter(sb => m[sb]).map(sb => [sb, m[sb]]); }
+function capasMoeller(Z) { const c = []; confMoeller(Z).forEach(([sb, n]) => { const k = +sb[0]; c[k - 1] = (c[k - 1] || 0) + n; }); return Array.from(c, x => x || 0); }
+const supC = (n) => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+// Texto de la configuración; abreviada con el gas noble si no cabe en «ancho» (a fs)
+function confTxt(conf, Z, ancho, fs) {
+    const t = conf.map(([sb, n]) => sb + supC(n)).join(' ');
+    if (T_wSys(t, fs) <= ancho) return t;
+    const gn = [86, 54, 36, 18, 10, 2].find(g => g < Z), sGn = EL[gn - 1].s, cg = confMoeller(gn).length;
+    return `[${sGn}] ` + conf.slice(cg).map(([sb, n]) => sb + supC(n)).join(' ');
+}
+
 // ── Datos de la ficha ──
 const SIMB_GENERAL = 'Una o dos letras de su nombre en latín, en griego o en el idioma de quien lo descubrió.';
 function textoSimbolo(Z) { const e = EL[Z - 1]; return e.so ? `Viene de ${e.so}.` : SIMB_GENERAL; }
