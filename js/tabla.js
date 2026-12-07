@@ -133,51 +133,85 @@ function atomosGrupo(g, x0, y0, paso, rmax, k) {
 }
 
 // ── Grupo tocado ──
+// Sello honesto de cuánto se parecen los elementos del grupo
+const SELLO_G = { mucho: ['SE PARECEN MUCHO', '#3ddc97'], algo: ['SE PARECEN ALGO', '#ffc46b'], poco: ['SE PARECEN POCO', '#ff8a7a'] };
+function selloGrupo(x, y, clave) {
+    const [t, c] = SELLO_G[clave], w = T_w(t, 15) + 30;
+    return `<rect x="${x}" y="${y}" width="${w}" height="30" rx="8" fill="${hexA(c, .16)}" stroke="${colTema(c)}" stroke-width="2.2" transform="rotate(-2 ${x + w / 2} ${y + 15})"/>` + T(x + w / 2, y + 21, t, { fs: 15, w: 700, a: 'middle', c: colTema(c), ls: .8 });
+}
+// La prueba de lo común: la misma fórmula en todo el grupo
+function filaFormulas(x, y, w, d, col, fs = 17) {
+    const regla = d.form.includes('He') ? `${d.ne} → átomos sueltos, casi sin compuestos:` : `${d.ne} → la misma fórmula:`;
+    let s = ''; const lr = partir(regla, w, 15.5); lr.forEach((l, i) => s += T(x, y + i * 19, l, { fs: 15.5, c: C.mut, sys: true })); y += (lr.length - 1) * 19;
+    s += `<rect x="${x - 2}" y="${y + 10}" width="${w}" height="38" rx="10" fill="${hexA(col, .16)}" stroke="${colTema(col)}" stroke-width="1.6"/>`;
+    const f = T_wSys(d.form, fs) > w - 24 ? fs - 2 : fs;
+    filaFormulas.fin = y + 48;
+    return s + T(x + w / 2 - 2, y + 35, d.form, { fs: f, w: 700, a: 'middle', sys: true });
+}
 function explicacionGrupo(g) {
     const d = GRUPOS[g];
-    if (d) {
-        const r = G.movil ? { x: 0, y: 0, w: 370, h: 560 } : ZONA.grande(); const col = g <= 2 ? (g === 1 ? '#ff8a7a' : '#ffc46b') : FAM[fam(zEn(3, g))][1];
-        return tarjetaExplica(r, col, d.t, (y) => {
-            let s = '';
-            if (!G.movil) {
-                const base = y + 72; s += atomosGrupo(g, r.x + 52, base, 66, 29, d.k);
-                s += flecha(r.x + 26, y + 176, r.x + 350, y + 176, colTema(col), 2.4, 10) + T(r.x + 188, y + 199, 'al bajar, una capa más', { fs: 16, a: 'middle', c: C.mut, sys: true });
-                s += frases(r.x + 372, y + 28, r.w - 372 - 16, d.L, col, 17.5, 16.5, 0);
-                const ey = r.y + r.h - 46;
-                if (d.exc) s += recuadroExc(r.x + 20, ey, r.w - 232, d.exc);
-                else if (d.fr) s += T(r.x + 22, ey + 20, d.fr, { fs: 16, c: C.mut, sys: true });
-                if (d.fr && d.exc) s += T(r.x + 414 + 20, y + 30 + 4 * 52 - 12, '', {});
-                if (d.puerta) s += boton(r.x + r.w - 196, ey - 6, 176, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
-            } else {
-                s += atomosGrupoMovil(g, y, d.k);
-                s += frases(r.x + 18, y + 150, r.w - 36, d.L, col, 17, 16, 50);
-                let ey = frases.fin + 14;
-                if (d.exc) { const le = partir(d.exc.replace(/<[^>]+>/g, ''), r.w - 40, 15); le.forEach((l, i) => s += T(r.x + 20, ey + i * 19, l, { fs: 15, c: C.exc, sys: true })); ey += le.length * 19 + 4; }
-                if (d.puerta) s += boton(r.x + 18, ey, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
-            }
-            return s;
-        });
-    }
-    // Grupos 3 a 12: tarjeta compacta en el hueco, justo encima de ellos
-    const e = GRUPOS_D[g], r = G.movil ? { x: 0, y: 0, w: 370, h: 400 } : ZONA.hueco(), col = FAM.tra[1];
-    return tarjetaExplica(r, col, e.t, (y) => {
-        let s = ''; const zs = [4, 5, 6, 7].map(p => zEn(p, g)), pr = PROP_D[e.prop];
-        const val = (z) => z >= 104 ? null : e.prop === 'cond' ? COND[z] : EL[z - 1][e.prop];
-        const vs = zs.map(val).filter(v => v != null), mx = Math.max(...vs);
-        const bx = r.x + 22, bw = G.movil ? r.w - 44 : 300, by = y + 12;
-        s += T(bx, by + 4, `${pr[0]}…`, { fs: 15, c: C.mut, sys: true });
-        zs.forEach((z, i) => {
-            const v = val(z), yy = by + 10 + i * 25, L = v == null ? 0 : (bw - 120) * v / mx;
-            s += T(bx + 30, yy + 18, EL[z - 1].s, { fs: 18, w: 700, a: 'end' });
-            if (v == null) s += T(bx + 40, yy + 18, z >= 104 ? 'sin medir: solo unos átomos' : 'sin dato', { fs: 15, c: C.mut, sys: true });
-            else s += `<rect x="${bx + 40}" y="${yy + 4}" width="${L.toFixed(1)}" height="17" rx="6" fill="${hexA(col, .55)}" stroke="${colTema(col)}" stroke-width="1.4"/>` + T(bx + 48 + L, yy + 18, `${fmt(v, e.prop === 'f' ? 0 : 1)} ${pr[1]}`, { fs: 15, w: 600, sys: true });
-        });
-        const tx = G.movil ? bx : bx + bw + 24, tw = G.movil ? r.w - 44 : r.x + r.w - 22 - tx;
-        let yy = G.movil ? by + 150 : by + 10;
-        e.L.forEach((l) => { partir(l, tw, 17).forEach((t, j) => { s += T(tx, yy, t, { fs: 17, c: C.claro, sys: true, w: j === 0 && false ? 600 : 500 }); yy += 22; }); yy += 8; });
-        s += T(tx, r.y + r.h - 16, 'En los grupos 3 a 12 el parecido es más débil.', { fs: 15, c: C.mut, sys: true });
+    if (!d) return explicacionTransicion(g);
+    const r = G.movil ? { x: 0, y: 0, w: 370, h: 620 } : ZONA.grande(); const col = g <= 2 ? (g === 1 ? FAM.alc[1] : FAM.alt[1]) : FAM[fam(zEn(3, g))][1];
+    return tarjetaExplica(r, col, d.t, (y) => {
+        let s = '';
+        if (!G.movil) {
+            const base = y + 72; s += atomosGrupo(g, r.x + 52, base, 66, 29, d.k);
+            s += flecha(r.x + 26, y + 176, r.x + 350, y + 176, colTema(col), 2.4, 10) + T(r.x + 188, y + 199, `al bajar, una capa más ${d.baja}`, { fs: 16, a: 'middle', c: C.mut, sys: true });
+            const tx = r.x + 372, tw = r.w - 372 - 20;
+            s += selloGrupo(tx, y + 6, d.sello);
+            const lt = partir(d.tit, tw, 18.5).slice(0, 3); lt.forEach((l, i) => s += T(tx, y + 64 + i * 23, l, { fs: 18.5, w: 600, sys: true }));
+            s += filaFormulas(tx, y + 64 + lt.length * 23 + 8, tw, d, col);
+            const ey = r.y + r.h - 46;
+            if (d.exc) s += recuadroExc(r.x + 20, ey, r.w - 232, d.exc);
+            else if (d.fr) s += T(r.x + 22, ey + 20, d.fr, { fs: 16, c: C.mut, sys: true });
+            if (d.puerta) s += boton(r.x + r.w - 196, ey - 6, 176, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+        } else {
+            s += atomosGrupoMovil(g, y, d.k);
+            s += T(185, y + 138, `al bajar, una capa más ${d.baja}`, { fs: 15, a: 'middle', c: C.mut, sys: true });
+            s += selloGrupo(18, y + 158, d.sello);
+            let yy = y + 222; partir(d.tit, 334, 17).forEach((l) => { s += T(18, yy, l, { fs: 17, w: 600, sys: true }); yy += 22; });
+            s += filaFormulas(18, yy + 14, 334, d, col, 16); yy = filaFormulas.fin + 26;
+            if (d.exc) { const le = partir(d.exc.replace(/<[^>]+>/g, ''), r.w - 40, 15); le.forEach((l, i) => s += T(r.x + 20, yy + i * 19, l, { fs: 15, c: C.exc, sys: true })); yy += le.length * 19 + 8; }
+            if (d.puerta) s += boton(r.x + 18, yy, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+        }
         return s;
     });
+}
+// Grupos 3 a 12: se parecen todos, de lado y de arriba abajo. Tarjeta a lo ancho sobre las filas 1-3
+function explicacionTransicion(g) {
+    const d = TRANSICION, e = GRUPOS_D[g], col = FAM.tra[1];
+    const r = G.movil ? { x: 0, y: 0, w: 370, h: 600 } : ZONA.ancha();
+    let s = tarjetaExplica(r, col, d.t, (y) => {
+        let s = '';
+        // dos vecinos: Fe y Co; cambia la penúltima capa, la última sigue con 2
+        const dib = (x0, yA, R, paso) => [26, 27].map((z, i) => {
+            const xx = x0 + i * paso, nv = EL[z - 1].nv;
+            return atomoNiveles(xx, yA, z, R, true) + T(xx, yA + R + 26, EL[z - 1].s, { fs: 20, w: 700, a: 'middle' }) +
+                T(xx, yA + R + 46, nv.map((n, j) => j === 2 ? `<tspan fill="${C.cam}" font-weight="700">${n}</tspan>` : n).join(', '), { fs: 15, w: 600, a: 'middle', c: C.mut, sys: true });
+        }).join('') + flecha(x0 + R + 8, yA, x0 + paso - R - 8, yA, colTema(col), 2.2, 9);
+        if (!G.movil) {
+            s += dib(r.x + 80, y + 44, 40, 170);
+            const mx = r.x + 340, mw = 440;
+            let yy = y + 22; partir(d.porque, mw, 16.5).forEach(l => { s += T(mx, yy, l, { fs: 16.5, c: C.claro, sys: true }); yy += 21; });
+            const lc = partir(e.col, mw - 24, 16);
+            s += `<rect x="${mx - 4}" y="${yy - 2}" width="${mw + 8}" height="${lc.length * 20 + 16}" rx="10" fill="${hexA(col, .16)}" stroke="${colTema(col)}" stroke-width="1.6"/>`;
+            lc.forEach((l, i) => s += T(mx + 8, yy + 20 + i * 20, l, { fs: 16, w: i === 0 ? 600 : 500, sys: true }));
+            const rx = r.x + 820; s += T(rx, y + 16, 'Lo que tienen en común:', { fs: 16, w: 700, c: colTema(col), sys: true });
+            d.comun.forEach((t, i) => s += `<circle cx="${rx + 5}" cy="${y + 34 + i * 21}" r="4" fill="${colTema(col)}"/>` + T(rx + 16, y + 39 + i * 21, t, { fs: 16, c: C.claro, sys: true }));
+            s += boton(r.x + r.w - 280, r.y + 12, 210, 36, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+        } else {
+            s += dib(95, y + 64, 40, 180);
+            let yy = y + 186; partir(d.porque, 334, 16).forEach(l => { s += T(18, yy, l, { fs: 16, c: C.claro, sys: true }); yy += 20; });
+            yy += 14; s += T(18, yy, 'Lo que tienen en común:', { fs: 16, w: 700, c: colTema(col), sys: true }); yy += 6;
+            d.comun.forEach((t) => { yy += 21; s += `<circle cx="23" cy="${yy - 5}" r="4" fill="${colTema(col)}"/>` + T(34, yy, t, { fs: 15.5, c: C.claro, sys: true }); });
+            yy += 18; const lc = partir(e.col, 310, 15.5);
+            s += `<rect x="16" y="${yy}" width="338" height="${lc.length * 20 + 16}" rx="10" fill="${hexA(col, .16)}" stroke="${colTema(col)}" stroke-width="1.6"/>`;
+            lc.forEach((l, i) => s += T(28, yy + 22 + i * 20, l, { fs: 15.5, w: i === 0 ? 600 : 500, sys: true }));
+            yy += lc.length * 20 + 30; s += boton(18, yy, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+        }
+        return s;
+    });
+    return s;
 }
 function atomosGrupoMovil(g, y, k) {
     let s = ''; const zs = [2, 3, 4, 5, 6].map(p => zEn(p, g)), rr = zs.map(z => RADIO[z - 1]), mx = Math.max(...rr);

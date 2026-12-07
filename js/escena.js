@@ -32,7 +32,7 @@ function casillaVista(Z) {
     const giro = S.giro ? Math.round(((g - G.g0) + (f > 7 ? f - 3 : f)) * 300 / 24) : null;
     const elSel = s && s.t === 'el' && s.z === Z;
     let dim = null;
-    if (s && s.t === 'grupo') dim = g === s.g && f <= 7 ? null : .28;
+    if (s && s.t === 'grupo') dim = g === s.g && f <= 7 ? null : (s.g >= 3 && s.g <= 12 && g >= 3 && g <= 12 && f >= 4 && f <= 7 ? .62 : .28);
     else if (s && s.t === 'periodo') dim = f === s.p ? null : .28;
     else if (s && s.t === 'el') dim = elSel ? null : (S.vista === 'familias' ? .28 : .45);
     else if (s && s.t === 'lan') dim = f > 7 ? null : .3;
@@ -58,9 +58,10 @@ function dibujarTabla() {
     // marcas de lo tocado
     const sel = S.sel;
     if (sel && sel.t === 'grupo' && visible(sel.g)) {
-        const col = colTema(GRUPOS[sel.g] ? (sel.g === 1 ? '#ff8a7a' : sel.g === 2 ? '#ffc46b' : FAM[fam(zEn(3, sel.g))][1]) : FAM.tra[1]);
+        const col = colTema(GRUPOS[sel.g] ? (sel.g === 1 ? FAM.alc[1] : sel.g === 2 ? FAM.alt[1] : FAM[fam(zEn(3, sel.g))][1]) : FAM.tra[1]);
         const f0 = sel.g === 1 || sel.g === 18 ? 1 : sel.g <= 2 || sel.g >= 13 ? 2 : 4;
         s += `<rect x="${cx(sel.g) - 6}" y="${cy(f0) - 6}" width="${G.CS + 12}" height="${(8 - f0) * G.P + 6 - (G.P - G.CS)}" rx="14" fill="none" stroke="${col}" stroke-width="3"/>`;
+        if (sel.g >= 3 && sel.g <= 12) s += `<rect x="${cx(Math.max(3, G.g0)) - 10}" y="${cy(4) - 10}" width="${(Math.min(12, G.g1) - Math.max(3, G.g0) + 1) * G.P + 14}" height="${4 * G.P + 14 - (G.P - G.CS)}" rx="18" fill="none" stroke="${colTema(FAM.tra[1])}" stroke-width="2" stroke-dasharray="7 6" opacity=".8"/>`;
         if (sel.g === 1) s += `<rect x="${cx(1) - 6}" y="${cy(1) - 6}" width="${G.CS + 12}" height="${G.P + 2}" rx="14" fill="none" stroke="${C.exc}" stroke-width="2.4" stroke-dasharray="6 5"/>`;
     }
     if (sel && sel.t === 'periodo') { const n = N_PER[sel.p - 1]; s += `<rect x="${G.X0 - 4}" y="${cy(sel.p) - 5}" width="${(G.g1 - G.g0 + 1) * G.P - 1}" height="${G.CS + 10}" rx="12" fill="none" stroke="${colTema('#7fb2e6')}" stroke-width="2.6"/>`; }
@@ -140,7 +141,7 @@ function render() {
 }
 function alturaTarjetaMovil() {
     const s = S.sel; if (!s) return { estado: 210, descubrimiento: 250, diaria: 230, familias: 250 }[S.vista] || 250;
-    return { grupo: GRUPOS[s.g] ? 620 : 400, periodo: 600, el: 712, bloques: 470, escalera: 470, lan: 470 }[s.t] || 400;
+    return { grupo: GRUPOS[s.g] ? 640 : 600, periodo: 600, el: 712, bloques: 470, escalera: 470, lan: 470 }[s.t] || 400;
 }
 function encajar() {
     const sv = svgEl(); const ancho = S.ampliada && G.movil ? 1330 : CV_W;
@@ -160,7 +161,7 @@ function rovingFoco() {
 function tocar(accion) {
     const [k, v] = accion.split(/:(.*)/s);
     switch (k) {
-        case 'grupo': { const g = +v; S.late = false; S.sel = S.sel && S.sel.t === 'grupo' && S.sel.g === g ? null : { t: 'grupo', g }; if (S.sel) { RETOS_ESCENA.marcar('grupo'); anunciar({ tag: 'g' + g, txt: (GRUPOS[g] || GRUPOS_D[g]).t }); } break; }
+        case 'grupo': { const g = +v; S.late = false; S.sel = S.sel && S.sel.t === 'grupo' && S.sel.g === g ? null : { t: 'grupo', g }; if (S.sel) { RETOS_ESCENA.marcar('grupo'); anunciar({ tag: 'g' + g, txt: GRUPOS[g] ? GRUPOS[g].t : TRANSICION.t }); } break; }
         case 'periodo': { const p = +v; S.late = false; S.sel = S.sel && S.sel.t === 'periodo' && S.sel.p === p ? null : { t: 'periodo', p }; if (S.sel) { RETOS_ESCENA.marcar('periodo'); anunciar({ tag: 'p' + p, txt: PERIODOS(p).t }); } break; }
         case 'dato': if (S.sel && S.sel.t === 'el') S.sel.dato = v; break;
         case 'cerrar': if (S.ampliada) { S.ampliada = null; S.filaIso = null; S.toqueOtra = ''; } else S.sel = null; break;
@@ -381,6 +382,7 @@ function leerDireccion() {
         retos: (v) => { if (si(v)) setTimeout(abrirRetos, 300); },
     });
     if (S.sel && S.sel.t === 'el' && G.movil) { S.mitad = pos(S.sel.z)[1] >= 10 ? 1 : 0; calcularEscena(); }
+    if (S.sel && S.sel.t === 'grupo' && G.movil) { S.mitad = S.sel.g >= 10 ? 1 : 0; calcularEscena(); }
 }
 
 // ── Arranque ──

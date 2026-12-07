@@ -12,7 +12,7 @@ const PALETAS = {
     pizarra: { bg1: '#0b2236', bg2: '#154a70', panel: '#15395a', line: '#2d6996', card: '#10304d', cardEdge: '#2b5f88', hund: '#0e2b45',
         ink: '#071a2b', cyan: '#00c8ff', txt: '#eef7ff', mut: '#b5d3ec', mut2: '#a9c6de', cam: '#ffd84a', camBg: '#3a3410', camTxt: '#f3ead0',
         exc: '#ffb35c', base: '#0f2b46', sym: '#ffffff', zc: 'rgba(238,247,255,.85)', pastBg: '#123553', pastEdge: '#3b77a6', pastTxt: '#cfe6f8',
-        claro: '#e4f0fa', claro2: '#d4e7f6', esc: '#fff3c4', brillo: .22, sombra: .55, fondo: 'oscuro', tileA: .30 },
+        claro: '#e4f0fa', claro2: '#d4e7f6', esc: '#fff3c4', brillo: .22, sombra: .55, fondo: 'oscuro', tileA: .42 },
     dia: { bg1: '#e7f0f8', bg2: '#f4f9fd', panel: '#f7fbff', line: '#a9c6de', card: '#ffffff', cardEdge: '#a9c6de', hund: '#d3e2ef',
         ink: '#13304a', cyan: '#0369a1', txt: '#13304a', mut: '#3f5f7a', mut2: '#3f5f7a', cam: '#8a5a00', camBg: '#fff4c2', camTxt: '#4a3500',
         exc: '#a34a00', base: '#ffffff', sym: '#0b2236', zc: 'rgba(19,48,74,.85)', pastBg: '#ffffff', pastEdge: '#7ea6c6', pastTxt: '#13304a',
