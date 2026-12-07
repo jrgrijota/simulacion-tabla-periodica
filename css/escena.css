@@ -53,8 +53,6 @@ body.theme-contrast .lienzo-tabla, body.theme-marca .lienzo-tabla { font-family:
 @keyframes late { 50% { stroke: #ffd84a; stroke-width: 2.6; } }
 /* Partículas de Estado: vibran, ruedan o vuelan */
 .lienzo-tabla .p-s circle { animation: vibra .5s ease-in-out infinite alternate; transform-box: fill-box; }
-.lienzo-tabla .p-l circle { animation: rueda 2s ease-in-out infinite; transform-box: fill-box; }
-.lienzo-tabla .p-g > g { animation: vuela 1.6s ease-in-out infinite; }
 @keyframes vibra { to { transform: translate(.6px, -.5px); } }
 @keyframes rueda { 50% { transform: translate(1.6px, -1px); } }
 @keyframes vuela { 33% { transform: translate(2.5px, -2px); } 66% { transform: translate(-2px, 1.5px); } }

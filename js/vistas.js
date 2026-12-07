@@ -24,17 +24,17 @@ function particulas(x, y, e, col, CS = G.CS) {
     let s = ''; const bx = x + 8 * CS / 63, by = y + 28 * CS / 63, w = CS - 16 * CS / 63, h = CS - 32 * CS / 63, r = 3.3 * CS / 63;
     const tinta = C.fondo === 'claro' ? '#13304a' : C.ink;
     if (e === 's') { s += `<g class="p-s">`; for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) s += `<circle cx="${(bx + 4 + i * (w - 8) / 4).toFixed(1)}" cy="${(by + 4 + j * (h - 8) / 2 + 3 * CS / 63).toFixed(1)}" r="${r}" fill="${col}" stroke="${tinta}" stroke-width=".9"/>`; s += `</g>`; }
-    if (e === 'l') {
-        const pts = [[.1, .78], [.28, .82], [.46, .76], [.64, .84], [.82, .78], [.18, .52], [.38, .58], [.58, .5], [.76, .58], [.9, .5], [.3, .3], [.66, .32]];
-        s += `<path d="M${bx - 2} ${by + h * .32}q${w * .25} -6 ${w * .5} 0t${w * .5 + 4} 0V${by + h + 4}H${bx - 2}Z" fill="${hexA(col, .22)}"/><g class="p-l">`;
-        pts.forEach(([a, b], i) => s += `<circle style="animation-delay:-${(i * .37) % 2}s" cx="${(bx + a * w).toFixed(1)}" cy="${(by + b * h + 2).toFixed(1)}" r="${r}" fill="${col}" stroke="${tinta}" stroke-width=".9"/>`); s += `</g>`;
-    }
-    if (e === 'g') {
-        s += `<g class="p-g">`;
-        [[.12, .2], [.7, .08], [.42, .62], [.9, .7], [.2, .95]].forEach(([a, b], i) => {
-            const px = bx + a * w, py = by + b * h;
-            s += `<g style="animation-delay:-${(i * .53) % 1.6}s"><path d="M${(px - 9).toFixed(1)} ${(py + (i % 2 ? 3 : -3)).toFixed(1)}L${(px - 4).toFixed(1)} ${py.toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="${col}" stroke="${tinta}" stroke-width=".9"/></g>`;
-        });
+    // Líquido y gas: partículas que se mueven libres (las mueve moverParticulas, en escena.js)
+    if (e === 'l' || e === 'g') {
+        const sup = e === 'l' ? by + h * .42 : by;              // el líquido ocupa el fondo
+        if (e === 'l') s += `<path d="M${bx - 2} ${sup}h${w + 4}V${by + h + 4}H${bx - 2}Z" fill="${hexA(col, .2)}"/>`;
+        const n = e === 'l' ? 12 : 5, caja = [bx, sup, w, by + h + 2 - sup, r].map(v => v.toFixed(1)).join(',');
+        s += `<g class="p-mov" data-e="${e}" data-caja="${caja}" data-k="${Math.round(x)},${Math.round(y)},${e}">`;
+        for (let i = 0; i < n; i++) {
+            // posición de partida repartida (luego se mueven)
+            const cxp = bx + r + ((i * 37) % 97) / 97 * (w - 2 * r), cyp = sup + r + ((i * 53) % 89) / 89 * (by + h + 2 - sup - 2 * r);
+            s += `<circle cx="${cxp.toFixed(1)}" cy="${cyp.toFixed(1)}" r="${r}" fill="${col}" stroke="${tinta}" stroke-width=".9"/>`;
+        }
         s += `</g>`;
     }
     return s;

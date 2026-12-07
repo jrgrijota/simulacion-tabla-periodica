@@ -107,6 +107,50 @@ function dibujarExtras() {
     }
     return s;
 }
+// ── Partículas de líquidos y gases (teoría cinética): se mueven libres, chocan entre sí y con las paredes.
+// Gas: por toda la caja, deprisa. Líquido: en el fondo, más despacio y muy juntas. La rapidez crece con √T.
+const PART = new Map(); let partLista = [], partRAF = 0, partT0 = 0;
+function prepararParticulas(sv) {
+    partLista = [];
+    sv.querySelectorAll('g.p-mov').forEach(g => {
+        const [x, y, w, h, r] = g.dataset.caja.split(',').map(Number), e = g.dataset.e, cs = [...g.querySelectorAll('circle')];
+        let st = PART.get(g.dataset.k);
+        if (!st || st.p.length !== cs.length) {
+            st = { p: cs.map(c => { const a = Math.random() * 6.283; return { x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), vx: Math.cos(a), vy: Math.sin(a) }; }) };
+            PART.set(g.dataset.k, st);
+        }
+        partLista.push({ e, x, y, w, h, r, cs, p: st.p });
+    });
+    if (PART.size > 600) PART.clear();
+    pintarParticulas();
+    if (partLista.length && !MOV_REDUCIDO && !partRAF) { partT0 = 0; partRAF = requestAnimationFrame(moverParticulas); }
+}
+function pintarParticulas() { partLista.forEach(b => b.p.forEach((q, i) => { b.cs[i].setAttribute('cx', q.x.toFixed(1)); b.cs[i].setAttribute('cy', q.y.toFixed(1)); })); }
+function moverParticulas(t) {
+    partRAF = 0; if (!partLista.length || document.hidden) { if (partLista.length) partRAF = requestAnimationFrame(moverParticulas); return; }
+    const dt = Math.min(.05, partT0 ? (t - partT0) / 1000 : .016); partT0 = t;
+    const k = Math.sqrt(Math.max(20, S.T + 273.15) / 300);
+    partLista.forEach(b => {
+        const v0 = (b.e === 'g' ? 34 : 9) * k * b.r / 3.3, P = b.p, d = 2 * b.r;
+        P.forEach(q => {
+            const m = Math.hypot(q.vx, q.vy) || 1; q.vx = q.vx / m * v0; q.vy = q.vy / m * v0;
+            if (b.e === 'l') { q.vx += (Math.random() - .5) * v0 * .6; q.vy += (Math.random() - .5) * v0 * .6 + v0 * .08; }  // empujones y un poco de peso
+            q.x += q.vx * dt; q.y += q.vy * dt;
+            if (q.x < b.x + b.r) { q.x = b.x + b.r; q.vx = Math.abs(q.vx); } else if (q.x > b.x + b.w - b.r) { q.x = b.x + b.w - b.r; q.vx = -Math.abs(q.vx); }
+            if (q.y < b.y + b.r) { q.y = b.y + b.r; q.vy = Math.abs(q.vy); } else if (q.y > b.y + b.h - b.r) { q.y = b.y + b.h - b.r; q.vy = -Math.abs(q.vy); }
+        });
+        for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+            const a = P[i], c = P[j], dx = c.x - a.x, dy = c.y - a.y, dd = Math.hypot(dx, dy);
+            if (dd > 0 && dd < d) {
+                const nx = dx / dd, ny = dy / dd, sep = (d - dd) / 2; a.x -= nx * sep; a.y -= ny * sep; c.x += nx * sep; c.y += ny * sep;
+                const vr = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+                if (vr < 0) { a.vx += vr * nx; a.vy += vr * ny; c.vx -= vr * nx; c.vy -= vr * ny; }   // choque elástico, masas iguales
+            }
+        }
+    });
+    pintarParticulas();
+    partRAF = requestAnimationFrame(moverParticulas);
+}
 function render() {
     fijarPaleta();
     const sv = svgEl(); if (!sv) return;
@@ -130,6 +174,7 @@ function render() {
     else { sv.setAttribute('viewBox', `0 0 ${G.movil && !S.ampliada ? 370 : 1330} ${alto}`); CV_H = alto; }
     sv.innerHTML = s;
     S.giro = false;
+    prepararParticulas(sv);
     encajar();
     if (focoClave) {
         const [k, v] = [focoClave.slice(0, 1), focoClave.slice(2)];
