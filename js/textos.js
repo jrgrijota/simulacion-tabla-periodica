@@ -1,0 +1,110 @@
+// ═══════════════════════════════════════════════════════════════════
+//  TEXTOS DE «EXPLICAR AL TOCAR»
+//  Cada explicación empieza por la pregunta y deja la respuesta a la vista:
+//  título-pregunta, cuatro frases (la primera parte en negrita) y, si hace
+//  falta, una excepción y una puerta a la escena que lo explica a fondo.
+//  Revisados por la profesora y la experta en didáctica de la mesa.
+// ═══════════════════════════════════════════════════════════════════
+'use strict';
+const URL_SIM = 'https://simulaciencia.es/simulaciones/';
+
+// Familias (vista Familias) y sus colores (los del boceto)
+const FAM = {
+    alc: ['Alcalinos', '#ff8a7a'], alt: ['Alcalinotérreos', '#ffc46b'], tra: ['Metales de transición', '#7fb2e6'], otm: ['Otros metales', '#9ec2c8'],
+    lan: ['Lantánidos', '#c9a3ff'], act: ['Actínidos', '#f39bd6'], sem: ['Semimetales', '#5fd49a'], nom: ['No metales', '#ffe27a'], hal: ['Halógenos', '#b8e26c'], gn: ['Gases nobles', '#7fdcff'],
+};
+function fam(Z) {
+    if ([3, 11, 19, 37, 55, 87].includes(Z)) return 'alc'; if ([4, 12, 20, 38, 56, 88].includes(Z)) return 'alt';
+    if ([2, 10, 18, 36, 54, 86, 118].includes(Z)) return 'gn'; if ([9, 17, 35, 53, 85, 117].includes(Z)) return 'hal';
+    if ([5, 14, 32, 33, 51, 52].includes(Z)) return 'sem'; if ([1, 6, 7, 8, 15, 16, 34].includes(Z)) return 'nom';
+    if (Z >= 57 && Z <= 71) return 'lan'; if (Z >= 89 && Z <= 103) return 'act';
+    if ([13, 31, 49, 50, 81, 82, 83, 84, 113, 114, 115, 116].includes(Z)) return 'otm'; return 'tra';
+}
+// Posición IUPAC: [fila, grupo]; lantánidos y actínidos en las filas 9 y 10 (columnas 3 a 17)
+function pos(Z) {
+    if (Z === 1) return [1, 1]; if (Z === 2) return [1, 18];
+    if (Z <= 18) { const p = Z <= 10 ? 2 : 3, i = Z - (p === 2 ? 3 : 11); return [p, i < 2 ? i + 1 : i + 11]; }
+    if (Z <= 54) { const p = Z <= 36 ? 4 : 5, i = Z - (p === 4 ? 19 : 37); return [p, i + 1]; }
+    const p = Z <= 86 ? 6 : 7, a = p === 6 ? 55 : 87, i = Z - a; if (i < 2) return [p, i + 1]; if (i <= 16) return [p + 3, i - 2 + 3]; return [p, i - 14 + 1];
+}
+const periodoDe = (Z) => { const f = pos(Z)[0]; return f > 7 ? f - 3 : f; };
+const grupoDe = (Z) => { const [f, g] = pos(Z); return f > 7 ? null : g; };
+const bloqueDe = (Z) => { const [f, g] = pos(Z); if (f > 7) return 'f'; if (Z === 2 || g <= 2) return 's'; if (g <= 12) return 'd'; return 'p'; };
+const zEn = (f, g) => { for (let z = 1; z <= 118; z++) { const [a, b] = pos(z); if (a === f && b === g) return z; } return null; };
+const nombre = (Z) => EL[Z - 1].n[0];
+const Nombre = (Z) => nombre(Z)[0].toUpperCase() + nombre(Z).slice(1);
+const masaTxt = (Z) => { const m = EL[Z - 1].m; return typeof m === 'string' ? m : fmt(m, m < 100 ? 3 : 2); };
+const RADIO = [53,31,167,112,87,67,56,48,42,38,190,145,118,111,98,88,79,71,243,194,184,176,171,166,161,156,152,149,145,142,136,125,114,103,94,88,
+ 265,219,212,206,198,190,183,178,173,169,165,161,156,145,133,123,115,108,298,253,226,210,247,206,205,238,231,233,225,228,226,226,222,222,217,
+ 208,200,193,188,185,180,177,174,171,156,154,143,135,127,120];   // Clementi et al. (1967), pm, hasta el radón
+
+// ── Grupos ──
+const GRUPOS = {
+    1: { nom: 'alcalinos', t: 'Grupo 1 · ¿Qué tienen en común los alcalinos?', k: 1,
+        L: [['Un solo electrón', 'en la última capa'], ['Lo pierden fácil:', 'forman iones 1+'], ['Metales blandos:', 'se cortan con cuchillo'], ['Reaccionan con el agua,', 'más cuanto más abajo']],
+        exc: '<tspan font-weight="700" fill="EXC">H, la excepción:</tspan> está aquí por su electrón, 1s¹, no por sus propiedades: es un gas, no un metal',
+        fr: 'El francio casi no se ha podido estudiar: se deshace en minutos.', puerta: ['Ver su configuración ↗', 'configuracion-electronica/?z=11'] },
+    2: { nom: 'alcalinotérreos', t: 'Grupo 2 · ¿Qué tienen en común los alcalinotérreos?', k: 2,
+        L: [['Dos electrones', 'en la última capa'], ['Los pierden:', 'forman iones 2+'], ['Metales reactivos,', 'pero menos que los del grupo 1'], ['Están en rocas y huesos:', 'calcio, magnesio']],
+        exc: '<tspan font-weight="700" fill="EXC">¿Y el helio?</tspan> También tiene dos electrones, 1s², pero su capa está llena: va al grupo 18',
+        puerta: ['Ver su configuración ↗', 'configuracion-electronica/?z=12'] },
+    13: { nom: 'del boro', t: 'Grupo 13 · ¿Qué tienen en común?', k: 3,
+        L: [['Tres electrones', 'en la última capa (s² p¹)'], ['Tienden a perderlos:', 'el aluminio forma Al³⁺'], ['De semimetal a metal:', 'el boro arriba, metales debajo'], ['El galio funde a 30 °C:', 'se derrite en la mano']],
+        puerta: ['Ver su configuración ↗', 'configuracion-electronica/?z=13'] },
+    14: { nom: 'del carbono', t: 'Grupo 14 · ¿Qué tienen en común?', k: 4,
+        L: [['Cuatro electrones', 'en la última capa (s² p²)'], ['Forman cuatro enlaces:', 'C en la vida; Si en las rocas'], ['Cambian mucho al bajar:', 'de no metal (C) a metal (Pb)'], ['Es el grupo', 'que menos se parece entre sí']],
+        puerta: ['Ver su configuración ↗', 'configuracion-electronica/?z=6'] },
+    15: { nom: 'del nitrógeno', t: 'Grupo 15 · ¿Qué tienen en común?', k: 5,
+        L: [['Cinco electrones', 'en la última capa (s² p³)'], ['Forman tres enlaces:', 'NH₃, PH₃'], ['De gas a metal:', 'N gas, P sólido, Bi metal'], ['Nitrógeno y fósforo', 'están en el ADN y en los abonos']],
+        puerta: ['Ver su configuración ↗', 'configuracion-electronica/?z=7'] },
+    16: { nom: 'del oxígeno (anfígenos)', t: 'Grupo 16 · ¿Qué tienen en común?', k: 6,
+        L: [['Seis electrones', 'en la última capa (s² p⁴)'], ['Ganan dos:', 'forman iones 2−, como O²⁻'], ['Oxígeno y azufre,', 'no metales; el polonio, metal'], ['Forman muchos minerales:', 'óxidos y sulfuros']],
+        puerta: ['Ver su configuración ↗', 'configuracion-electronica/?z=8'] },
+    17: { nom: 'halógenos', t: 'Grupo 17 · ¿Qué tienen en común los halógenos?', k: 7,
+        L: [['Siete electrones:', 'les falta uno para llenarla'], ['Lo ganan fácil:', 'forman iones 1−, como el Cl⁻'], ['Muy reactivos,', 'más cuanto más arriba'], ['Con los alcalinos', 'forman sales, como NaCl']],
+        exc: '<tspan font-weight="700" fill="EXC">Gas, líquido y sólido:</tspan> flúor y cloro son gases, el bromo líquido y el yodo sólido',
+        fr: 'El astato casi no se ha podido estudiar: nunca se ha visto una muestra.', puerta: ['Ver su configuración ↗', 'configuracion-electronica/?z=17'] },
+    18: { nom: 'gases nobles', t: 'Grupo 18 · ¿Qué tienen en común los gases nobles?', k: 8,
+        L: [['La última capa llena:', '8 electrones (el helio, 2)'], ['Casi no reaccionan:', 'no ganan ni pierden electrones'], ['Gases de átomos sueltos,', 'sin formar moléculas'], ['Brillan con la corriente:', 'letreros de neón']],
+        exc: '<tspan font-weight="700" fill="EXC">Casi:</tspan> desde 1962 se conocen compuestos del xenón, como el XeF₂',
+        puerta: ['Ver su configuración ↗', 'configuracion-electronica/?z=10'] },
+};
+// Grupos 3 a 12: tarjeta compacta en el hueco, con una propiedad medida como barras
+const GRUPOS_D = {
+    3: { t: 'Grupo 3 · Sc, Y, Lu, Lr', L: ['Primer grupo de transición: empiezan a llenarse los orbitales d.', 'La IUPAC coloca aquí el lutecio y el laurencio; en otras tablas verás lantano y actinio.'], prop: 'den' },
+    4: { t: 'Grupo 4 · Ti, Zr, Hf, Rf', L: ['Metales duros que resisten la corrosión: prótesis, aviones.', 'Circonio y hafnio se parecen tanto que costó un siglo separarlos.'], prop: 'f' },
+    5: { t: 'Grupo 5 · V, Nb, Ta, Db', L: ['Endurecen el acero. Niobio y tantalio son casi gemelos.', 'El vanadio lo halló primero el español Andrés Manuel del Río.'], prop: 'f' },
+    6: { t: 'Grupo 6 · Cr, Mo, W, Sg', L: ['Funden a temperaturas altísimas: el wolframio, más que ningún metal.', 'Se usan para hacer aceros duros y filamentos.'], prop: 'f' },
+    7: { t: 'Grupo 7 · Mn, Tc, Re, Bh', L: ['El tecnecio no tiene ningún isótopo estable: fue el primer elemento artificial.', 'El renio fue el último elemento estable en descubrirse (1925).'], prop: 'f' },
+    8: { t: 'Grupo 8 · Fe, Ru, Os, Hs', L: ['El hierro es el metal más usado. El osmio es el elemento más denso.', 'Al bajar, la densidad se dispara.'], prop: 'den' },
+    9: { t: 'Grupo 9 · Co, Rh, Ir, Mt', L: ['Catalizadores y aleaciones duras. El iridio es de los que mejor resisten la corrosión.', 'Una capa de iridio marca el impacto que acabó con los dinosaurios.'], prop: 'den' },
+    10: { t: 'Grupo 10 · Ni, Pd, Pt, Ds', L: ['Catalizadores: limpian los gases del coche.', 'El paladio absorbe hasta 900 veces su volumen de hidrógeno.'], prop: 'f' },
+    11: { t: 'Grupo 11 · Cu, Ag, Au, Rg', L: ['Los metales de las monedas. Son los mejores conductores de la electricidad.', 'Un solo electrón en la capa externa (s¹), como los alcalinos, pero mucho menos reactivos.'], prop: 'cond' },
+    12: { t: 'Grupo 12 · Zn, Cd, Hg, Cn', L: ['Capa d llena: funden bajo para ser metales de transición.', 'El mercurio es el único metal líquido a 25 °C.'], prop: 'f' },
+};
+const COND = { 29: 59.6, 47: 63.0, 79: 45.2 };   // conductividad eléctrica (MS/m), CRC
+const PROP_D = { f: ['funde a', '°C'], den: ['densidad', 'g/cm³'], cond: ['conduce', 'MS/m'] };
+
+// ── Periodos ──
+const N_PER = [2, 8, 8, 18, 18, 32, 32];
+const PERIODOS = (p) => ({
+    t: `Periodo ${p} · ¿Por qué ${N_PER[p - 1] === 2 ? 'solo 2 elementos' : N_PER[p - 1] + ' elementos'}?`,
+    L: [[`Todos tienen ${p} ${p === 1 ? 'nivel' : 'niveles'}`, 'con electrones: el periodo es el nivel más alto ocupado'],
+        ['De una casilla a la siguiente:', 'un protón y un electrón más'],
+        ['El periodo acaba', 'cuando la última capa se llena (gas noble)'],
+        [`Caben ${N_PER[p - 1]}:`, p === 1 ? 'el nivel 1 solo admite 2 electrones' : p <= 3 ? 's y p: 2 + 6' : p <= 5 ? 's, d y p: 2 + 10 + 6' : 's, f, d y p: 2 + 14 + 10 + 6']],
+    puerta: ['Ver cómo se llenan ↗', 'configuracion-electronica/?z=' + [2, 10, 18, 36, 54, 86, 118][p - 1]],
+});
+
+// ── Datos de la ficha ──
+const SIMB_GENERAL = 'Una o dos letras de su nombre en latín, en griego o en el idioma de quien lo descubrió.';
+function textoSimbolo(Z) { const e = EL[Z - 1]; return e.so ? `Viene de ${e.so}.` : SIMB_GENERAL; }
+
+// ── Otras explicaciones ──
+const EXPL = {
+    bloques: { t: '¿Qué son los bloques s, p, d y f?', L: [['El último electrón', 'entra en un orbital s, p, d o f'], ['Bloque s:', 'grupos 1 y 2 (y el helio)'], ['Bloque d:', 'los metales de transición'], ['Bloque f:', 'lantánidos y actínidos, abajo']], puerta: ['Ver los orbitales ↗', 'configuracion-electronica/?z=26'] },
+    escalera: { t: '¿Qué separa la escalera?', L: [['A la izquierda, metales:', 'brillan, conducen, se doblan'], ['A la derecha, no metales:', 'casi no conducen; muchos son gases'], ['Pegados a ella, semimetales:', 'el silicio de los chips'], ['Tres de cada cuatro', 'elementos son metales']] },
+    lan: { t: '¿Por qué van abajo los lantánidos y los actínidos?', L: [['Por espacio:', 'irían entre el grupo 2 y el 3'], ['Con ellos dentro', 'la tabla tendría 32 columnas'], ['Se parecen mucho entre sí:', 'se va llenando una capa interior (f)'], ['Los actínidos', 'son todos radiactivos']], puerta: ['Ver la tabla larga ↗', '#otras=larga'] },
+    He: '<tspan font-weight="700" fill="EXC">¿Por qué en el grupo 18?</tspan> Tiene 2 electrones, pero su capa está llena, como la de los gases nobles',
+    H: '<tspan font-weight="700" fill="EXC">¿Por qué en el grupo 1?</tspan> Por su electrón, 1s¹, no por sus propiedades: es un gas, no un metal',
+};

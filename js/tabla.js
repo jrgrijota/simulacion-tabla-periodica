@@ -1,0 +1,401 @@
+// ═══════════════════════════════════════════════════════════════════
+//  LA TABLA: geometría, casillas, pastillas y las explicaciones que se
+//  abren al tocar (grupo, periodo, ficha de un elemento y sus datos).
+//  Regla de la tarjeta (mesa): nunca tapa lo que explica ni las pastillas.
+// ═══════════════════════════════════════════════════════════════════
+'use strict';
+
+// Geometría del lienzo de escritorio (1330 × 680), la del boceto
+const GD = { P: 68, CS: 63, X0: 79, Y0: 42, gapF: 14 };
+// Geometría activa (cambia en el móvil y con la mitad visible)
+let G = Object.assign({ movil: false, g0: 1, g1: 18 }, GD);
+const cx = (g) => G.X0 + (g - G.g0) * G.P;
+const cy = (f) => f <= 7 ? G.Y0 + (f - 1) * G.P : G.Y0 + 7 * G.P + G.gapF + (f - 9) * G.P;
+const visible = (g) => g >= G.g0 && g <= G.g1;
+
+// ── Casilla: tesela de vidrio ──
+// o = { col, dim, sw, fondo, dentro(x,y,cs), sinZ, simY, simFs, simC, zc, dash, extra, etiqueta, txtZ }
+function casilla(Z, o = {}) {
+    const [f, g] = pos(Z); if (!visible(g)) return '';
+    const x = cx(g), y = cy(f), CS = G.CS, k = CS / 63, col = o.col || FAM[fam(Z)][1];
+    const borde = C.fondo === 'claro' ? oscuro(col, .62) : col;
+    const giro = o.giro != null ? ` gira" style="animation-delay:${o.giro}ms` : '';
+    let s = `<g class="cas${o.sel ? ' sel' : ''}${giro}" data-z="${Z}" role="button" tabindex="-1" aria-label="${esc(o.etiqueta || Nombre(Z))}"${o.dim ? ` opacity="${o.dim}"` : ''}>`;
+    if (C.sombra) s += `<rect x="${x + 2}" y="${y + 4}" width="${CS}" height="${CS}" rx="${9 * k}" fill="${C.ink}" opacity="${C.sombra}"/>`;
+    s += `<rect x="${x}" y="${y}" width="${CS}" height="${CS}" rx="${9 * k}" fill="${C.base}"/>`;
+    s += `<rect x="${x}" y="${y}" width="${CS}" height="${CS}" rx="${9 * k}" fill="${hexA(col, o.fondo ?? C.tileA)}" stroke="${borde}" stroke-width="${o.sw || 1.8}"${(o.dash || Z >= 104) ? ' stroke-dasharray="5 3"' : ''}/>`;
+    if (C.brillo) s += `<rect x="${x + 3}" y="${y + 3}" width="${CS - 6}" height="${CS * 0.45}" rx="${7 * k}" fill="url(#brilloV)"/>`;
+    if (o.dentro) s += o.dentro(x, y, CS);
+    if (!o.sinTexto) {
+        if (!o.sinZ) s += T(x + 6 * k, y + 17 * k, o.txtZ ?? Z, { fs: G.movil ? 11 : 15, w: 600, c: o.zc || C.zc, sys: true });
+        s += T(x + CS / 2, y + (o.simY || 48) * k, EL[Z - 1].s, { fs: (o.simFs || 28) * (G.movil ? 0.62 : 1), w: 700, a: 'middle', c: o.simC || C.sym });
+    }
+    if (o.extra) s += o.extra(x, y, CS);
+    return s + `</g>`;
+}
+function huecoF(f, txt, dim) {
+    const g = 3; if (!visible(g)) return '';
+    const x = cx(g), y = cy(f), CS = G.CS, col = colTema(FAM[f === 6 ? 'lan' : 'act'][1]);
+    return `<g class="btn-lienzo hueco-f" data-accion="lan" role="button" tabindex="0" aria-label="${f === 6 ? 'Lantánidos, del 57 al 71' : 'Actínidos, del 89 al 103'}"${dim ? ` opacity="${dim}"` : ''}><rect x="${x}" y="${y}" width="${CS}" height="${CS}" rx="9" fill="${hexA(col, .06)}" stroke="${col}" stroke-width="1.8" stroke-dasharray="4 4"/>` +
+        T(x + CS / 2, y + CS * .6, txt, { fs: G.movil ? 11 : 15, w: 600, a: 'middle', c: col, sys: true }) + `</g>`;
+}
+// Pastillas tocables de grupo (arriba) y de periodo (izquierda)
+function pastillas(gSel, pSel, late) {
+    let s = ''; const CS = G.CS, h = G.movil ? 20 : 25, w = G.movil ? 20 : 27, fs = G.movil ? 13 : 16;
+    for (let g = G.g0; g <= G.g1; g++) {
+        const x = cx(g), on = g === gSel;
+        s += `<g class="btn-lienzo pastilla${late && !on ? ' late' : ''}" data-accion="grupo:${g}" role="button" tabindex="0" aria-label="Grupo ${g}" aria-pressed="${on}"><rect x="${x}" y="${G.Y0 - h - 9}" width="${CS}" height="${h + 9}" fill="transparent"/><rect x="${x + 3}" y="${G.Y0 - h - 7}" width="${CS - 6}" height="${h}" rx="${h / 2}" fill="${on ? C.cam : C.pastBg}" stroke="${on ? C.ink : C.pastEdge}" stroke-width="${on ? 2 : 1.4}"/>` +
+            T(x + CS / 2, G.Y0 - 7 - h / 2 + fs * .36, g, { fs, w: 700, a: 'middle', c: on ? (C.fondo === 'claro' ? '#fff' : C.ink) : C.pastTxt }) + `</g>`;
+    }
+    for (let p = 1; p <= 7; p++) {
+        const y = cy(p), on = p === pSel;
+        s += `<g class="btn-lienzo pastilla${late && !on ? ' late' : ''}" data-accion="periodo:${p}" role="button" tabindex="0" aria-label="Periodo ${p}" aria-pressed="${on}"><rect x="${G.X0 - w - 9}" y="${y}" width="${w + 9}" height="${CS}" fill="transparent"/><rect x="${G.X0 - w - 9}" y="${y + 3}" width="${w}" height="${CS - 6}" rx="${w / 2}" fill="${on ? C.cam : C.pastBg}" stroke="${on ? C.ink : C.pastEdge}" stroke-width="${on ? 2 : 1.4}"/>` +
+            T(G.X0 - 9 - w / 2, y + CS / 2 + fs * .36, p, { fs, w: 700, a: 'middle', c: on ? (C.fondo === 'claro' ? '#fff' : C.ink) : C.pastTxt }) + `</g>`;
+    }
+    return s;
+}
+// Escalera entre metales y no metales (tocable)
+function escalera(dim) {
+    const pts = [[12, 1], [12, 2], [13, 2], [13, 4], [14, 4], [14, 5], [16, 5], [16, 7]].map(([c, r]) => `${G.X0 + (c - G.g0 + 1) * G.P - 2.5},${G.Y0 + r * G.P - 2.5}`).join(' ');
+    const col = C.esc;
+    return `<g class="btn-lienzo" data-accion="escalera" role="button" tabindex="0" aria-label="Frontera entre metales y no metales"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="18"/>` +
+        (C.fondo === 'oscuro' ? `<polyline points="${pts}" fill="none" stroke="${C.ink}" stroke-width="8" stroke-linejoin="round" opacity="${dim ? .3 : .8}"/>` : '') +
+        `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="3.6" stroke-linejoin="round" opacity="${dim ? .35 : 1}"/></g>`;
+}
+
+// ── Sitio de las tarjetas (regla de la mesa) ──
+const ZONA = {
+    grande: () => ({ x: cx(3) - 4, y: G.Y0 - 4, w: 9 * G.P + G.CS + 8, h: 5 * G.P + 4 }),       // columnas 3-12, filas 1-5
+    hueco: () => ({ x: cx(3) - 4, y: G.Y0 - 4, w: 10 * G.P + 4, h: 3 * G.P - 4 }),            // el hueco de arriba (filas 1-3)
+    ancha: () => ({ x: cx(1) - 4, y: G.Y0 - 4, w: 17 * G.P + G.CS + 8, h: 3 * G.P - 4 }),     // filas 1-3, de lado a lado
+    abajo: () => ({ x: cx(1) - 4, y: cy(4) - 6, w: 18 * G.P - 2, h: 4 * G.P + 2 }),            // filas 4-7
+};
+function zonaFicha(Z) {
+    const [f, g] = pos(Z), w = 9 * GD.P + GD.CS + 8, h = 5 * GD.P + 4;
+    if (f >= 6) return { x: cx(3) - 4, y: GD.Y0 - 4, w, h };                                    // filas 6-10: arriba
+    if (g <= 8) return { x: 1330 - w - 28, y: GD.Y0 - 4, w, h };                                 // a la derecha
+    if (g >= 11) return { x: cx(1) - 4, y: GD.Y0 - 4, w, h };                                    // a la izquierda
+    if (f === 4) return { x: cx(1) - 4, y: cy(5) - 6, w, h };                                    // Co, Ni: debajo
+    return { x: cx(1) - 4, y: cy(6) - 6, w, h: 680 - (cy(6) - 6) - 6, compacta: true };            // Rh, Pd: debajo, compacta
+}
+
+// ── Tarjeta de explicación: título-pregunta, dibujo, frases, excepción y puerta ──
+function tarjetaExplica(r, col, tit, cuerpo) {
+    let s = `<g class="tarjeta-expl">`;
+    if (C.fondo === 'oscuro' && C.sombra) s += `<rect x="${r.x - 14}" y="${r.y - 14}" width="${r.w + 28}" height="${r.h + 28}" rx="30" fill="${col}" opacity=".10" filter="url(#difu)"/>`;
+    s += card(r.x, r.y, r.w, r.h, 22, C.card, colTema(col));
+    s += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="transparent" data-accion="nada"/>`;
+    const fsT = G.movil ? 19 : (T_w(tit, 26) > r.w - 110 ? 22 : 26);
+    const tl = G.movil ? partir(tit, r.w - 70, fsT, false) : [tit];
+    tl.forEach((l, i) => s += T(r.x + 22, r.y + 38 + i * (fsT + 4), l, { fs: fsT, w: 700 }));
+    const ly = r.y + 38 + (tl.length - 1) * (fsT + 4) + 14;
+    s += `<rect x="${r.x + 22}" y="${ly}" width="${r.w - 44}" height="1.6" fill="${colTema(col)}" opacity=".55"/>`;
+    s += boton(r.x + r.w - 52, r.y + 12, 36, 36, '✕', C.txt, false, 17, 'cerrar', 'Cerrar la explicación');
+    return s + cuerpo(ly + 10) + `</g>`;
+}
+// Frases con viñeta: la primera parte en negrita y debajo el resto. Cada frase ocupa lo que necesita
+// (como mínimo «paso»); frases.fin guarda dónde acaba la última, para colocar debajo la puerta.
+function frases(x, y, w, L, col, fs1 = 19, fs2 = 18.5, paso = 52) {
+    let s = '', yy = y; const lh = Math.round(fs2 * 1.15);
+    L.forEach(([a, b]) => {
+        const la = partir(a, w - 24, fs1, false), lb = partir(b, w - 24, fs2);
+        s += `<circle cx="${x + 6}" cy="${yy - 7}" r="5" fill="${colTema(col)}"/>`;
+        la.forEach((l, j) => s += T(x + 20, yy + j * (fs1 + 3), l, { fs: fs1, w: 600 }));
+        const y2 = yy + (la.length - 1) * (fs1 + 3) + (paso ? 24 : 21);
+        lb.forEach((l, j) => s += T(x + 20, y2 + j * lh, l, { fs: fs2, c: C.claro, sys: true }));
+        const sep = paso ? 30 : 25; yy = Math.max(yy + paso, y2 + (lb.length - 1) * lh + sep);
+    });
+    frases.fin = yy - (paso ? 30 : 25) + 12;
+    return s;
+}
+function recuadroExc(x, y, w, html) {
+    // Empieza por la respuesta (mesa): la parte en negrita y, si no cabe, el resto en una segunda línea
+    const m = html.match(/^(<tspan[^>]*>[^<]*<\/tspan>)\s*(.*)$/); const neg = m ? m[1].replace(/fill="EXC"/g, `fill="${C.exc}"`) : '', resto = m ? m[2] : html;
+    const ancho1 = w - 28 - T_wSys(neg.replace(/<[^>]+>/g, ''), 16) - 8;
+    const pal = resto.split(' '); let l1 = ''; while (pal.length && T_wSys(l1 + ' ' + pal[0], 16) < ancho1) l1 += (l1 ? ' ' : '') + pal.shift();
+    const l2 = pal.join(' '), h = l2 ? 58 : 40, y0 = l2 ? y - 22 : y - 6;
+    return `<rect x="${x}" y="${y0}" width="${w}" height="${h}" rx="12" fill="${hexA(C.exc, .12)}" stroke="${C.exc}" stroke-width="1.6"/>` + T(x + 14, y0 + 26, `${neg} ${l1}`, { fs: 16, w: 500, sys: true }) + (l2 ? T(x + 14, y0 + 47, l2, { fs: 16, w: 500, sys: true }) : '');
+}
+const puertaAcc = (ruta) => ruta[0] === '#' ? ruta.slice(1).replace('=', ':') : 'ir:' + ruta;
+
+// Átomos de un grupo a escala relativa (Clementi), filas 2 a 6
+function atomosGrupo(g, x0, y0, paso, rmax, k) {
+    let s = ''; const zs = [2, 3, 4, 5, 6].map(p => zEn(p, g));
+    const rr = zs.map(z => RADIO[z - 1] || 0), mx = Math.max(...rr);
+    zs.forEach((z, i) => {
+        const R = Math.max(10, rmax * rr[i] / mx), xx = x0 + i * paso, n = i + 2;
+        s += atomo(xx, y0, n, R, g === 18 && false ? 2 : k);
+        s += T(xx, y0 + rmax + 34, EL[z - 1].s, { fs: 22, w: 700, a: 'middle' });
+        const conf = g <= 2 ? `${n}s${sup(g)}` : `${n}s${sup(2)}${n}p${sup(k - 2)}`;
+        s += T(xx, y0 + rmax + 56, conf, { fs: g <= 2 ? 17 : 15, w: 600, a: 'middle', c: nivCol(n) });
+    });
+    return s;
+}
+
+// ── Grupo tocado ──
+function explicacionGrupo(g) {
+    const d = GRUPOS[g];
+    if (d) {
+        const r = G.movil ? { x: 0, y: 0, w: 370, h: 560 } : ZONA.grande(); const col = g <= 2 ? (g === 1 ? '#ff8a7a' : '#ffc46b') : FAM[fam(zEn(3, g))][1];
+        return tarjetaExplica(r, col, d.t, (y) => {
+            let s = '';
+            if (!G.movil) {
+                const base = y + 72; s += atomosGrupo(g, r.x + 52, base, 66, 29, d.k);
+                s += flecha(r.x + 26, y + 176, r.x + 350, y + 176, colTema(col), 2.4, 10) + T(r.x + 188, y + 199, 'al bajar, una capa más', { fs: 16, a: 'middle', c: C.mut, sys: true });
+                s += frases(r.x + 372, y + 28, r.w - 372 - 16, d.L, col, 17.5, 16.5, 0);
+                const ey = r.y + r.h - 46;
+                if (d.exc) s += recuadroExc(r.x + 20, ey, r.w - 232, d.exc);
+                else if (d.fr) s += T(r.x + 22, ey + 20, d.fr, { fs: 16, c: C.mut, sys: true });
+                if (d.fr && d.exc) s += T(r.x + 414 + 20, y + 30 + 4 * 52 - 12, '', {});
+                if (d.puerta) s += boton(r.x + r.w - 196, ey - 6, 176, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+            } else {
+                s += atomosGrupoMovil(g, y, d.k);
+                s += frases(r.x + 18, y + 150, r.w - 36, d.L, col, 17, 16, 50);
+                let ey = frases.fin + 14;
+                if (d.exc) { const le = partir(d.exc.replace(/<[^>]+>/g, ''), r.w - 40, 15); le.forEach((l, i) => s += T(r.x + 20, ey + i * 19, l, { fs: 15, c: C.exc, sys: true })); ey += le.length * 19 + 4; }
+                if (d.puerta) s += boton(r.x + 18, ey, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+            }
+            return s;
+        });
+    }
+    // Grupos 3 a 12: tarjeta compacta en el hueco, justo encima de ellos
+    const e = GRUPOS_D[g], r = G.movil ? { x: 0, y: 0, w: 370, h: 400 } : ZONA.hueco(), col = FAM.tra[1];
+    return tarjetaExplica(r, col, e.t, (y) => {
+        let s = ''; const zs = [4, 5, 6, 7].map(p => zEn(p, g)), pr = PROP_D[e.prop];
+        const val = (z) => z >= 104 ? null : e.prop === 'cond' ? COND[z] : EL[z - 1][e.prop];
+        const vs = zs.map(val).filter(v => v != null), mx = Math.max(...vs);
+        const bx = r.x + 22, bw = G.movil ? r.w - 44 : 300, by = y + 12;
+        s += T(bx, by + 4, `${pr[0]}…`, { fs: 15, c: C.mut, sys: true });
+        zs.forEach((z, i) => {
+            const v = val(z), yy = by + 10 + i * 25, L = v == null ? 0 : (bw - 120) * v / mx;
+            s += T(bx + 30, yy + 18, EL[z - 1].s, { fs: 18, w: 700, a: 'end' });
+            if (v == null) s += T(bx + 40, yy + 18, z >= 104 ? 'sin medir: solo unos átomos' : 'sin dato', { fs: 15, c: C.mut, sys: true });
+            else s += `<rect x="${bx + 40}" y="${yy + 4}" width="${L.toFixed(1)}" height="17" rx="6" fill="${hexA(col, .55)}" stroke="${colTema(col)}" stroke-width="1.4"/>` + T(bx + 48 + L, yy + 18, `${fmt(v, e.prop === 'f' ? 0 : 1)} ${pr[1]}`, { fs: 15, w: 600, sys: true });
+        });
+        const tx = G.movil ? bx : bx + bw + 24, tw = G.movil ? r.w - 44 : r.x + r.w - 22 - tx;
+        let yy = G.movil ? by + 150 : by + 10;
+        e.L.forEach((l) => { partir(l, tw, 17).forEach((t, j) => { s += T(tx, yy, t, { fs: 17, c: C.claro, sys: true, w: j === 0 && false ? 600 : 500 }); yy += 22; }); yy += 8; });
+        s += T(tx, r.y + r.h - 16, 'En los grupos 3 a 12 el parecido es más débil.', { fs: 15, c: C.mut, sys: true });
+        return s;
+    });
+}
+function atomosGrupoMovil(g, y, k) {
+    let s = ''; const zs = [2, 3, 4, 5, 6].map(p => zEn(p, g)), rr = zs.map(z => RADIO[z - 1]), mx = Math.max(...rr);
+    zs.forEach((z, i) => { const R = Math.max(9, 26 * rr[i] / mx), xx = 40 + i * 72; s += atomo(xx, y + 54, i + 2, R, k, { re: 4 }) + T(xx, y + 112, EL[z - 1].s, { fs: 18, w: 700, a: 'middle' }); });
+    return s;
+}
+
+// ── Periodo tocado: periodos 1-3, tarjeta sobre las filas 4-7; periodos 4-7, a lo ancho sobre las filas 1-3 ──
+// Cuerpo de tarjeta baja: dibujo a la izquierda, frases partidas a su ancho y puerta (abajo a la izquierda o a la derecha)
+function cuerpoLateral(r, y, L, puerta, dib, puertaDer) {
+    let s = dib; const tx = r.x + 216, tw = r.x + r.w - 22 - tx, fondo = r.y + r.h - 16;
+    let fs = 16.5, lh = 22; const trozos = (f) => L.map(([a, b]) => partir(`${a} ${b}`, puertaDer ? tw - 10 : tw, f, true));
+    let ls = trozos(fs); const alto = (k, h) => ls.reduce((t, x) => t + x.length * h, 0) + (ls.length - 1) * k;
+    if (y + 22 + alto(6, lh) - lh > fondo) { fs = 15.5; lh = 19; ls = trozos(fs); }
+    let yy = y + 22;
+    ls.forEach((x, i) => {
+        const a = L[i][0];
+        x.forEach((l, j) => { const t = j === 0 && l.startsWith(a) ? `<tspan font-weight="700" fill="${C.txt}">${esc(a)}</tspan>${esc(l.slice(a.length))}` : esc(l); s += T(tx, yy, t, { fs, c: C.claro, sys: true }); yy += lh; });
+        yy += 6;
+    });
+    if (puerta) {
+        const w = T_w(puerta[0], 15) + 34;
+        s += puertaDer ? boton(r.x + r.w - w - 20, r.y + r.h - 52, w, 38, puerta[0], C.cyan, false, 15, puertaAcc(puerta[1]))
+            : boton(r.x + 20, r.y + r.h - 52, Math.min(w, 190), 38, puerta[0], C.cyan, false, w > 190 ? 14 : 15, puertaAcc(puerta[1]));
+    }
+    return s;
+}
+function explicacionPeriodo(p) {
+    const d = PERIODOS(p), col = '#7fb2e6';
+    const r = G.movil ? { x: 0, y: 0, w: 370, h: 520 } : (p <= 3 ? ZONA.abajo() : ZONA.ancha());
+    return tarjetaExplica(r, col, d.t, (y) => {
+        let s = ''; const z0 = zEn(p, 1), z1 = zEn(p, 18);
+        if (!G.movil && p <= 3) {
+            // dibujo: el primero y el último del periodo, con sus p coronas
+            [[z0, r.x + 110], [z1, r.x + 290]].forEach(([z, xx]) => s += atomoNiveles(xx, y + 92, z, 58) + T(xx, y + 178, `${EL[z - 1].s} · ${EL[z - 1].nv.join(', ')}`, { fs: 18, w: 700, a: 'middle' }));
+            s += flecha(r.x + 176, y + 92, r.x + 224, y + 92, colTema(col), 2.4, 10);
+            s += frases(r.x + 430, y + 32, r.w - 450, d.L, col, 19, 18, 48);
+            s += boton(r.x + r.w - 220, r.y + r.h - 54, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+        } else if (!G.movil) {
+            const dib = atomoNiveles(r.x + 100, y + 50, z1, 46, true) + T(r.x + 100, y + 122, `${EL[z1 - 1].s}: ${EL[z1 - 1].nv.join(', ')}`, { fs: 15, w: 700, a: 'middle', sys: true });
+            s += cuerpoLateral(r, y, d.L, d.puerta, dib, true);
+        } else {
+            s += atomoNiveles(80, y + 66, z1, 52, p > 4) + T(150, y + 62, EL[z1 - 1].s, { fs: 20, w: 700 }) + T(150, y + 84, EL[z1 - 1].nv.join(', '), { fs: 15, w: 600, c: C.mut, sys: true });
+            s += frases(18, y + 150, 334, d.L, col, 17, 16, 50);
+            s += boton(18, frases.fin + 6, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+        }
+        return s;
+    });
+}
+// Átomo con todos sus niveles como coronas difusas (corte plano)
+function atomoNiveles(x, y, z, R, sinNum) {
+    const nv = EL[z - 1].nv, n = nv.length; let s = '';
+    for (let i = n; i >= 1; i--) {
+        const r = R * (0.25 + 0.75 * i / n), c = nivCol(i);
+        s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${hexA(NIV[i], .07)}" stroke="${c}" stroke-width="7" stroke-opacity=".25" filter="url(#suave)"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2" opacity=".5"/>`;
+        if (!sinNum) s += T(x + r * .72 + 2, y - r * .72 + 4, nv[i - 1], { fs: 13, w: 700, a: 'middle', c, sys: true });
+    }
+    return s + `<circle cx="${x}" cy="${y}" r="5" fill="url(#nucleo)" stroke="${C.ink}" stroke-width="1.2"/>`;
+}
+
+// Bloques y escalera: tarjeta en el hueco; lantánidos: a lo ancho sobre las filas 1-3
+function explicacionSimple(clave) {
+    const d = EXPL[clave], col = clave === 'bloques' ? '#79b6ff' : clave === 'lan' ? '#c9a3ff' : '#fff3c4';
+    const r = G.movil ? { x: 0, y: 0, w: 370, h: 470 } : clave === 'lan' ? ZONA.ancha() : ZONA.hueco();
+    return tarjetaExplica(r, col, d.t, (y) => {
+        let s = '';
+        if (!G.movil) {
+            let dib = '';
+            if (clave === 'bloques') ['s', 'p', 'd', 'f'].forEach((b, i) => dib += `<rect x="${r.x + 22 + i * 46}" y="${y + 12}" width="40" height="40" rx="9" fill="${hexA(BL[b], .35)}" stroke="${blCol(b)}" stroke-width="2"/>` + T(r.x + 42 + i * 46, y + 41, b, { fs: 24, w: 700, a: 'middle', c: blCol(b) }));
+            else if (clave === 'escalera') dib = `<path d="M${r.x + 40} ${y + 8}h34v24h34v24h34" fill="none" stroke="${C.esc}" stroke-width="4" stroke-linejoin="round"/>` + T(r.x + 26, y + 64, 'metales', { fs: 15, w: 600, c: colTema('#7fb2e6'), sys: true }) + T(r.x + 104, y + 20, 'no metales', { fs: 15, w: 600, c: colTema('#e0b800'), sys: true });
+            else dib = `<rect x="${r.x + 24}" y="${y + 8}" width="150" height="24" rx="6" fill="${hexA(FAM.lan[1], .4)}" stroke="${colTema(FAM.lan[1])}" stroke-width="1.6"/><rect x="${r.x + 24}" y="${y + 38}" width="150" height="24" rx="6" fill="${hexA(FAM.act[1], .4)}" stroke="${colTema(FAM.act[1])}" stroke-width="1.6"/>` + T(r.x + 99, y + 26, '57–71', { fs: 15, w: 700, a: 'middle', sys: true }) + T(r.x + 99, y + 56, '89–103', { fs: 15, w: 700, a: 'middle', sys: true }) + T(r.x + 24, y + 84, '15 + 15 casillas', { fs: 15, c: C.mut, sys: true });
+            s += cuerpoLateral(r, y, d.L, d.puerta, dib, clave === 'lan');
+        } else {
+            s += frases(18, y + 30, 334, d.L, col, 17, 16, 50);
+            if (d.puerta) s += boton(18, frases.fin + 6, 200, 40, d.puerta[0], C.cyan, false, 15, puertaAcc(d.puerta[1]));
+        }
+        return s;
+    });
+}
+
+// ── La ficha de un elemento ──
+// dato: z · masa · simbolo · niveles · estado · desc · uso · hhe
+function textoEstado(Z, T0 = 25) {
+    const e = EL[Z - 1];
+    if (SINMEDIR.includes(Z)) return Z >= 100 ? 'Nunca se ha podido medir: solo se han hecho unos pocos átomos.' : 'Nunca se ha visto una muestra que se pueda fundir: se deshace demasiado deprisa.';
+    const est = { s: 'Sólido', l: 'Líquido', g: 'Gas' }[estadoEn(Z, T0)];
+    if (Z === 2) return `${est} a ${T0} °C · no se solidifica a 1 atm ni en el cero absoluto · hierve a ${fmtT(e.e)} °C`;
+    if (e.sub) return `${est} a ${T0} °C · a 1 atm no funde: pasa a gas a ${fmtT(e.e)} °C (sublima)`;
+    return `${est} a ${T0} °C · funde a ${fmtT(e.f)} °C${e.e != null ? ` y hierve a ${fmtT(e.e)} °C` : ''}`;
+}
+function textoDesc(Z) {
+    const e = EL[Z - 1];
+    if (e.a == null) return 'Conocido desde la Antigüedad';
+    return `${Z >= 93 ? 'Obtenido' : 'Descubierto o aislado'} en ${e.a} por ${e.q}, en ${e.d}`;
+}
+function textoDescCorto(Z) { const e = EL[Z - 1]; return e.a == null ? 'Conocido desde la Antigüedad' : `${Z >= 93 ? 'Obtenido' : 'Descubierto'} en ${e.a} · ${e.q}`; }
+function explicacionDato(Z, dato) {
+    const e = EL[Z - 1], s = e.s;
+    switch (dato) {
+        case 'masa': {
+            const radio = typeof e.m === 'string';
+            return { t: radio ? `¿Qué es ${e.m}? No tiene isótopos estables` : `¿Qué es ${masaTxt(Z)}? La masa media de sus átomos`, dib: 'iso',
+                L: radio ? ['Es el número másico de su isótopo más duradero.', 'Sus átomos se deshacen con el tiempo (es radiactivo).'] :
+                    [(e.iso && e.iso.length > 1) ? `Sus átomos no pesan igual: tiene ${e.iso.length} isótopos naturales.` : 'Casi todos sus átomos son del mismo isótopo.', 'Es la media según lo abundante que es cada uno, en u.', 'Una u es más o menos la masa de un protón.'] };
+        }
+        case 'simbolo': return { t: `¿Por qué «${s}»?`, dib: 'sim', L: [textoSimbolo(Z), 'El símbolo es igual en todos los idiomas:', `en inglés, ${e.n[1]}; en euskera, ${e.n[3]}.`] };
+        case 'niveles': { const n = e.nv.length; return { t: `¿Por qué está en el periodo ${n}?`, dib: 'niv', L: [`Tiene electrones en ${n} ${n === 1 ? 'nivel' : 'niveles'}: ${e.nv.join(', ')}.`, `El periodo es el nivel más alto ocupado.`, 'Los colores son los de Configuración electrónica.'] }; }
+        case 'estado': {
+            const tE = textoEstado(Z, 25).split(' · '), L = [tE.length > 1 ? `${tE[0]}; ${tE[1].replace(/ y hierve.*$/, '')}.` : tE[0]];
+            if (tE.length > 1 && !/^funde/.test(tE[1])) { L[0] = tE[0] + '.'; L.push(tE[1][0].toUpperCase() + tE[1].slice(1) + '.'); }
+            if (Z === 55) L.push('Nunca se coge con la mano: arde con la humedad de la piel.');
+            else if (Z === 31) L.push('Funde con el calor de la mano (30 °C).');
+            else if (Z === 80) L.push('El único metal líquido a 25 °C.');
+            return { t: '¿Sólido, líquido o gas?', dib: 'est', L };
+        }
+        case 'desc': return { t: e.a == null ? '¿Quién lo descubrió? Nadie sabe' : `¿Quién lo descubrió? ${e.a < 1500 ? 'Hacia ' : ''}${e.a}`, dib: 'desc', L: [e.a == null ? 'Se usaba mucho antes de saber que era un elemento.' : `${e.q}, en ${e.d}.`, ...(e.nd ? [e.nd] : [])] };
+        case 'uso': {
+            const parte = Object.entries(MOVIL).find(([k, v]) => v.includes(Z));
+            const L = [];
+            if (parte) L.push(`En tu móvil: ${parte[0]}.`);
+            if (e.r) L.push(`Riesgo de suministro: ${fmt(e.r, 1)} de 10 (${e.r >= 7.6 ? 'alto' : e.r >= 5.5 ? 'medio' : 'bajo'}).`);
+            L.unshift('Se usa en ' + e.u + '.');
+            if (L.length === 3 && T_wSys(L[0], 16) > 360) L.shift();
+            return { t: '¿Para qué sirve?', dib: 'uso', L };
+        }
+        case 'hhe': return { t: Z === 1 ? '¿Por qué en el grupo 1?' : '¿Por qué en el grupo 18?', dib: 'z', L: Z === 1 ? ['Por su electrón, 1s¹, no por sus propiedades:', 'es un gas, no un metal.', 'Algunas tablas lo ponen aparte, en el centro.'] : ['Tiene 2 electrones (1s²), como el grupo 2,', 'pero su capa está llena, como la de los', 'gases nobles: casi no reacciona.'] };
+        default: return { t: `¿Qué es el ${Z}? Su número de protones`, dib: 'z', L: [`Todos sus átomos tienen ${Z} ${Z === 1 ? 'protón' : 'protones'};`, 'con otro número, sería otro elemento.', `Neutro, tiene también ${Z} ${Z === 1 ? 'electrón' : 'electrones'}.`] };
+    }
+}
+function ficha(Z, dato, vista) {
+    const e = EL[Z - 1], [f, g] = pos(Z), col = FAM[fam(Z)][1], colB = colTema(col);
+    const r = G.movil ? { x: 0, y: 0, w: 370, h: 690 } : zonaFicha(Z), cmp = !!r.compacta;
+    let s = `<g class="tarjeta-expl ficha">` + card(r.x, r.y, r.w, r.h, 22, C.card, colB) + `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="transparent" data-accion="nada"/>`;
+    s += boton(r.x + r.w - 52, r.y + 12, 36, 36, '✕', C.txt, false, 17, 'cerrar', 'Cerrar la ficha');
+    // casilla gigante
+    const bs = cmp ? 132 : G.movil ? 128 : 172, bx = r.x + 24, by = r.y + 24, k = bs / 172;
+    s += (C.sombra ? `<rect x="${bx + 4}" y="${by + 6}" width="${bs}" height="${bs}" rx="20" fill="${C.ink}" opacity="${C.sombra + .05}"/>` : '') + `<rect x="${bx}" y="${by}" width="${bs}" height="${bs}" rx="20" fill="${C.base}"/><rect x="${bx}" y="${by}" width="${bs}" height="${bs}" rx="20" fill="${hexA(col, .36)}" stroke="${colB}" stroke-width="2.5"/>` + (C.brillo ? `<rect x="${bx + 6}" y="${by + 6}" width="${bs - 12}" height="${bs * .42}" rx="16" fill="url(#brilloV)"/>` : '');
+    const on = (d) => d === dato;
+    s += `<g class="btn-lienzo dato" data-accion="dato:z" role="button" tabindex="0" aria-label="¿Qué es el número atómico ${Z}?">` + (on('z') ? `<circle cx="${bx + 42 * k}" cy="${by + 29 * k}" r="${33 * k}" fill="none" stroke="${C.cam}" stroke-width="2" opacity=".5"/>` : '') +
+        `<rect x="${bx + 10 * k}" y="${by + 10 * k}" width="${64 * k}" height="${38 * k}" rx="${19 * k}" fill="${on('z') ? C.cam : C.panel}" stroke="${on('z') ? C.ink : C.line}" stroke-width="2"/>` + T(bx + 42 * k, by + 37 * k, Z, { fs: 24 * Math.max(k, .8), w: 700, a: 'middle', c: on('z') ? (C.fondo === 'claro' ? '#fff' : C.ink) : C.txt }) + `</g>`;
+    s += `<g class="btn-lienzo dato" data-accion="dato:simbolo" role="button" tabindex="0" aria-label="¿Por qué el símbolo ${e.s}?">` + (on('simbolo') ? `<rect x="${bx + bs / 2 - 56 * k}" y="${by + 52 * k}" width="${112 * k}" height="${80 * k}" rx="14" fill="none" stroke="${C.cam}" stroke-width="2.4"/>` : '') + T(bx + bs / 2, by + 118 * k, e.s, { fs: 76 * k, w: 700, a: 'middle', c: C.sym }) + `</g>`;
+    s += `<g class="btn-lienzo dato" data-accion="dato:masa" role="button" tabindex="0" aria-label="¿Qué es la masa ${masaTxt(Z)}?">` + (on('masa') ? `<rect x="${bx + 20}" y="${by + 136 * k}" width="${bs - 40}" height="${30 * k}" rx="10" fill="none" stroke="${C.cam}" stroke-width="2.2"/>` : '') + T(bx + bs / 2, by + 156 * k, masaTxt(Z), { fs: 20 * Math.max(k, .85), w: 600, a: 'middle', c: C.claro2, sys: true }) + `</g>`;
+    // electrones por nivel
+    const cyS = by + bs + (cmp ? 26 : 34), ancho = Math.min(29.5, (bs + 40) / e.nv.length);
+    s += `<g class="btn-lienzo dato" data-accion="dato:niveles" role="button" tabindex="0" aria-label="Electrones por nivel: ${e.nv.join(', ')}">` + (on('niveles') ? `<rect x="${bx - 6}" y="${cyS - 22}" width="${e.nv.length * ancho + 8}" height="42" rx="10" fill="none" stroke="${C.cam}" stroke-width="2.2"/>` : '');
+    e.nv.forEach((n, i) => { const xx = bx - 2 + i * ancho, c = nivCol(i + 1); s += `<rect x="${xx}" y="${cyS - 16}" width="${ancho - 3.5}" height="30" rx="8" fill="${hexA(NIV[i + 1], .18)}" stroke="${c}" stroke-width="1.6"/>` + T(xx + (ancho - 3.5) / 2, cyS + 5, n, { fs: n >= 10 ? 14 : 15, w: 700, a: 'middle', c, sys: true }); });
+    s += `</g>`;
+    if (!cmp) s += T(bx, cyS + 36, 'electrones por nivel', { fs: 15, c: C.mut, sys: true });
+    s += T(bx, cyS + (cmp ? 36 : 62), f > 7 ? `periodo ${f - 3} · ${f === 9 ? 'lantánido' : 'actínido'}` : `periodo ${f} · grupo ${g}`, { fs: 15, w: 600, c: colTema('#7fb2e6'), sys: true });
+    if (!G.movil && !cmp) s += T(bx, cyS + 82, FAM[fam(Z)][0].toLowerCase(), { fs: 15, w: 700, c: colB, sys: true });
+    // nombre y otros idiomas
+    const tx = G.movil ? bx + bs + 20 : bx + bs + 28, rw = r.x + r.w - 22 - tx;
+    const fsN = T_w(e.n[0], 38) > rw - 50 ? 30 : 38;
+    s += T(tx, r.y + (G.movil ? 52 : 60), e.n[0], { fs: G.movil ? 26 : fsN, w: 700 });
+    const otros = e.n.slice(1).join(' · ');
+    partir(otros, (G.movil ? 370 - tx - 18 : rw - 50), 15).slice(0, G.movil ? 4 : 2).forEach((l, i) => s += T(tx, r.y + (G.movil ? 76 : 86) + i * 18, l, { fs: 15, c: C.mut, sys: true }));
+    if (G.movil) s += T(tx, r.y + 76 + 4 * 18 + 4, FAM[fam(Z)][0].toLowerCase(), { fs: 15, w: 700, c: colB, sys: true });
+    // explicación del dato tocado
+    const x2 = G.movil ? 18 : tx, w2 = G.movil ? 334 : rw, ey = G.movil ? by + bs + 120 : r.y + (cmp ? 96 : 100), ex = explicacionDato(Z, dato);
+    const anchoTxt = w2 - 92 - 16, lineas = []; ex.L.forEach(l => partir(l, anchoTxt, 16).forEach(t => lineas.push(t)));
+    const lineasV = lineas.slice(0, G.movil ? 6 : 3), lh = cmp ? 19 : 20, eh = G.movil ? Math.max(100, 44 + lineasV.length * 20) : Math.max(cmp ? 84 : 92, (cmp ? 40 : 42) + lineasV.length * lh);
+    s += `<rect x="${x2}" y="${ey}" width="${w2}" height="${eh + (G.movil && T_w(ex.t, 18) > w2 - 32 ? 22 : 0)}" rx="16" fill="${C.camBg}" stroke="${C.cam}" stroke-width="2"/>`;
+    const tt = partir(ex.t, w2 - 32, G.movil ? 18 : 19, false), tt2 = G.movil && tt.length > 1 ? 22 : 0;
+    if (tt2) tt.slice(0, 2).forEach((l, i) => s += T(x2 + 16, ey + 28 + i * 22, l, { fs: 18, w: 700, c: C.cam }));
+    else s += T(x2 + 16, ey + 28, tt[0] + (tt.length > 1 ? '…' : ''), { fs: T_w(ex.t, 19) > w2 - 32 ? 17 : 19, w: 700, c: C.cam });
+    s += dibujoDato(Z, ex.dib, x2 + 46, ey + 66 + tt2);
+    lineasV.forEach((l, i) => s += T(x2 + 92, ey + tt2 + (cmp ? 50 : 52) + i * lh, l, { fs: 16, c: C.camTxt, sys: true }));
+    // flecha desde lo tocado (en el escritorio)
+    if (!G.movil) {
+        const desde = { z: [bx + 76 * k, by + 30 * k], simbolo: [bx + bs / 2 + 40 * k, by + 90 * k], masa: [bx + bs - 18, by + 150 * k], niveles: [bx + e.nv.length * ancho, cyS] }[dato];
+        if (desde && desde[0] < x2) s += flecha(desde[0], desde[1], x2 - 4, ey + 26, C.cam, 2.4, 10);
+    }
+    // datos de abajo: estado, descubrimiento, uso (cada uno se toca)
+    let dy = ey + eh + tt2 + (cmp ? 20 : 24); const lin = [['estado', textoEstado(Z, 25)], ['desc', textoDescCorto(Z)], ['uso', 'Uso: ' + e.u]];
+    if (cmp) lin.splice(2, 1);
+    const enc = { estado: /^(Sólido|Líquido|Gas)|^Nunca se ha|^Nunca se ha visto/, desc: /^(Descubierto|Obtenido) en \d+|^Conocido desde la Antigüedad/, uso: /^Uso:/ };
+    lin.forEach(([d, txt]) => {
+        const m = txt.match(enc[d]); const neg = m ? m[0] : '', rest = txt.slice(neg.length);
+        const ls = partir(txt, G.movil ? 334 : w2, 16); const multi = G.movil && ls.length > 1;
+        s += `<g class="btn-lienzo dato" data-accion="dato:${d}" role="button" tabindex="0" aria-label="${esc(txt)}">` + `<rect x="${x2 - 6}" y="${dy - 18}" width="${(G.movil ? 334 : w2) + 8}" height="${multi ? 24 + 20 * (ls.length - 1) : 24}" rx="8" fill="${on(d) ? hexA(C.cam, .14) : 'transparent'}"/>`;
+        if (!multi) s += T(x2, dy, `<tspan fill="${colTema('#7fb2e6')}" font-weight="700">${esc(neg)}</tspan>${esc(T_wSys(txt, 16) > w2 ? rest.slice(0, Math.max(0, Math.floor(w2 / 8) - neg.length - 1)) + '…' : rest)}`, { fs: 16, c: C.claro, sys: true });
+        else ls.forEach((l, i) => s += T(x2, dy + i * 20, esc(l), { fs: 16, c: C.claro, sys: true }));
+        s += `</g>`;
+        dy += multi ? 26 + 20 * (ls.length - 1) : 25;
+    });
+    // puertas
+    const py = G.movil ? Math.max(dy + 8, r.y + r.h - 108) : r.y + r.h - 48; let px = x2;
+    const P = [];
+    P.push(['Ver su configuración ↗', 'configuracion-electronica/?z=' + Z]);
+    if (Z <= 36 || Z === 79 || Z === 92) P.push(['Ver su átomo real ↗', 'atomo-real/?p=' + Z + '&n=' + neutronesComunes(Z)]);
+    if ([1, 2, 11, 10].includes(Z)) P.push(['Ver su espectro ↗', 'espectros/?elemento=' + { 1: 'hidrogeno', 2: 'helio', 11: 'sodio', 10: 'neon' }[Z]]);
+    P.push(['Ver sus isótopos', '#otras=isotopos:' + Z]);
+    const fsP = 15;
+    P.forEach(([t, u], i) => {
+        const w = T_w(t, fsP) + 34;
+        if (G.movil && px + w > 352) { px = x2; }
+        const yy = G.movil ? py + Math.floor(i / 2) * 50 : py;
+        if (!G.movil && px + w > r.x + r.w - 18) return;
+        s += boton(G.movil ? (i % 2 ? 190 : 18) : px, yy, G.movil ? 162 : w, 40, G.movil ? t.replace('Ver su ', '').replace('Ver sus ', '') : t, C.cyan, false, fsP, u[0] === '#' ? 'otras:' + u.slice(8) : 'ir:' + u);
+        px += w + 10;
+    });
+    return s + `</g>`;
+}
+function neutronesComunes(Z) { const iso = EL[Z - 1].iso; if (iso && iso.length) { const m = iso.slice().sort((a, b) => b[1] - a[1])[0]; return m[0] - Z; } const m = EL[Z - 1].m; return Math.round(parseFloat(String(m).replace(/[\[\]]/g, ''))) - Z; }
+// Dibujos pequeños de la explicación del dato
+function dibujoDato(Z, tipo, x, y) {
+    const e = EL[Z - 1];
+    if (tipo === 'z') return nucleoBolas(x, y, Z, Z > 60 ? 4.6 : 5.4, 24) + (Z > 24 ? T(x, y + 36, `${Z}`, { fs: 13, w: 700, a: 'middle', c: C.cam, sys: true }) : '');
+    if (tipo === 'iso') {
+        if (!e.iso || typeof e.m === 'string') return `<circle cx="${x}" cy="${y - 4}" r="18" fill="url(#nucleo)" stroke="${C.ink}" stroke-width="1.4"/>` + T(x, y + 1, '☢', { fs: 18, a: 'middle', c: C.ink });
+        let s = '', yy = y - 26; const tot = 60; let acc = 0;
+        e.iso.slice().sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([A, p], i) => { const h = Math.max(4, tot * p / 100); s += `<rect x="${x - 30}" y="${yy + acc}" width="28" height="${h}" fill="${['#ffd166', '#79b6ff', '#ff8a7a', '#3ddc97'][i]}" stroke="${C.ink}" stroke-width="1"/>` + (h > 12 ? T(x + 4, yy + acc + h / 2 + 5, `${A}`, { fs: 13, w: 700, c: C.cam, sys: true }) : ''); acc += h; });
+        return s;
+    }
+    if (tipo === 'sim') return T(x, y + 10, e.s, { fs: 40, w: 700, a: 'middle', c: C.cam });
+    if (tipo === 'niv') return atomoNiveles(x, y - 2, Z, 30);
+    if (tipo === 'est') { const st = estadoEn(Z, 25); return `<rect x="${x - 28}" y="${y - 28}" width="56" height="52" rx="10" fill="${C.base}" stroke="${estCol(st)}" stroke-width="2"/>` + particulas(x - 28 - 4, y - 28 - 28 + 8, st === 'x' ? 's' : st, estCol(st), 56); }
+    if (tipo === 'desc') return `<circle cx="${x}" cy="${y - 4}" r="24" fill="${hexA(C.cam, .15)}" stroke="${C.cam}" stroke-width="2"/>` + T(x, y + 2, e.a == null ? '∞' : e.a, { fs: e.a == null ? 24 : 15, w: 700, a: 'middle', c: C.cam, sys: true });
+    if (tipo === 'uso') return icono(e.i, x - 26, y - 30, 2);
+    return '';
+}
