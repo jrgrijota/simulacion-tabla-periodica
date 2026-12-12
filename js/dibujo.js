@@ -41,8 +41,8 @@ function hexA(h, a) { if (h[0] !== '#') return h; const n = parseInt(h.slice(1),
 // Oscurece un color (para bordes y textos sobre fondo claro)
 function oscuro(h, k = 0.45) { const n = parseInt(h.slice(1), 16); const f = (v) => Math.round(v * k).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); }
 const colTema = (h) => C.fondo === 'claro' ? oscuro(h, 0.55) : h;            // borde o texto de un color de familia en el tema activo
-const fmt = (x, d = 1) => (x == null ? '—' : (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('es-ES', { maximumFractionDigits: d }));
-const fmtT = (x) => (x == null ? '—' : Math.round(x).toLocaleString('es-ES').replace('-', '−'));
+const fmt = (x, d = 1) => (x == null ? '—' : (Math.round(x * 10 ** d) / 10 ** d).toLocaleString(...(i18n.lang === 'en' ? ['en-GB', { maximumFractionDigits: d, useGrouping: false }] : ['es-ES', { maximumFractionDigits: d }])));
+const fmtT = (x) => (x == null ? '—' : Math.round(x).toLocaleString(...(i18n.lang === 'en' ? ['en-GB', { useGrouping: false }] : ['es-ES'])).replace('-', '−'));
 // Ancho aproximado de un texto (sin HTML) en la letra de la escena
 const T_w = (t, fs) => String(t).replace(/<[^>]+>/g, '').length * fs * 0.53;
 const T_wSys = (t, fs) => String(t).replace(/<[^>]+>/g, '').length * fs * 0.5;

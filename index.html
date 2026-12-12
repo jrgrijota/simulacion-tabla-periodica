@@ -6,7 +6,12 @@
     <title>La tabla de SimulaCiencia — Tabla periódica interactiva</title>
     <!-- Página pública de esta simulación: simulaciencia.es. Esta dirección (github.io) es la que carga la web dentro de un iframe; la canónica evita que los buscadores la indexen como página aparte. -->
     <meta name="description" content="Tabla periódica interactiva para proyectar en clase: toca un grupo, un periodo o una casilla y la tabla te explica por qué es así. Estado a cualquier temperatura, historia de los descubrimientos, usos, isótopos y otras tablas.">
-    <link rel="canonical" href="https://simulaciencia.es/simulaciones/tabla-periodica/">
+    <link rel="canonical" id="canonical" href="https://simulaciencia.es/simulaciones/tabla-periodica/">
+    <script>(function(){var d={"en":"en/simulations/","ca":"ca/simulacions/","eu":"eu/simulazioak/","gl":"gl/simulacions/"}[new URLSearchParams(location.search).get('lang')];if(d)document.getElementById('canonical').href='https://simulaciencia.es/'+d+'tabla-periodica/';})();</script>
+    <script src="js/i18n-en.js"></script>
+    <script src="js/i18n-ca.js"></script>
+    <script src="js/i18n-eu.js"></script>
+    <script src="js/i18n-gl.js"></script>
     <script src="js/i18n.js"></script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/estilo-juego.css">
@@ -88,14 +93,14 @@
     <!-- ── CÓMO USAR LA TABLA (?) ── -->
     <div id="panel-ayuda" class="panel-flotante panel-ayuda" hidden>
         <div class="panel-cab"><h2>Cómo usar la tabla</h2><button type="button" class="boton-cerrar" data-cerrar="panel-ayuda" aria-label="Cerrar">✕</button></div>
-        <p><strong>Todo se explica al tocarlo.</strong> Los números de arriba son los <strong>grupos</strong> (columnas) y los de la izquierda los <strong>periodos</strong> (filas). Toca uno, o una casilla, y la tabla apaga lo demás y lo explica en grande. En la ficha de un elemento se toca cada dato: el número atómico, el símbolo, la masa, los electrones por nivel, su estado, quién lo descubrió y su uso. Vuelve a tocar, pulsa ✕ o Esc para cerrar.</p>
+        <p data-i18n="ayuda-1"><strong>Todo se explica al tocarlo.</strong> Los números de arriba son los <strong>grupos</strong> (columnas) y los de la izquierda los <strong>periodos</strong> (filas). Toca uno, o una casilla, y la tabla apaga lo demás y lo explica en grande. En la ficha de un elemento se toca cada dato: el número atómico, el símbolo, la masa, los electrones por nivel, su estado, quién lo descubrió y su uso. Vuelve a tocar, pulsa ✕ o Esc para cerrar.</p>
         <ul class="key-ideas">
-            <li><strong>Familias:</strong> colores por familias; con «Bloques s, p, d, f», por el orbital que se está llenando (colores de Configuración electrónica). La línea en escalera separa metales y no metales. Disposición de la IUPAC: lutecio y laurencio en el grupo 3. Del 104 en adelante, borde discontinuo: sus propiedades son previstas, no medidas.</li>
-            <li><strong>Estado:</strong> sólido, líquido o gas a la temperatura del termómetro y a 1 atm. La escala está comprimida. El helio no se solidifica a 1 atm; el carbono y el arsénico pasan de sólido a gas (subliman). Puntos de fusión y ebullición del CRC Handbook (2016). El astato, el francio y los del 100 en adelante nunca se han podido medir.</li>
-            <li><strong>Descubrimiento:</strong> año en que cada elemento se descubrió o se aisló (o se identificó su compuesto, cuando fue antes). En 1869, los huecos que dejó Mendeléyev. Cada casilla lleva la bandera del país (con las fronteras de hoy) donde se descubrió; por ejemplo, en España, el wolframio (hermanos Elhuyar, 1783), y el platino lo describió Antonio de Ulloa (1748). El vanadio lo halló antes del Río en México (1801), pero se retractó.</li>
-            <li><strong>En la vida diaria:</strong> un uso cotidiano de cada elemento, qué hay dentro de un móvil y el riesgo de suministro (índice de 1 a 10 del Servicio Geológico Británico, recogido por la Real Sociedad de Química).</li>
-            <li><strong>Otras tablas:</strong> la tabla larga de 32 columnas, la de los isótopos (NUBASE 2020: unos 3100 núcleos con su semivida medida), el origen de los elementos (según Jennifer Johnson, 2019; aproximado) y seis tablas históricas. Cada una se amplía con ⤢ y se cierra con ✕ o Esc.</li>
-            <li><strong>Masas atómicas:</strong> IUPAC. Entre corchetes, el número másico del isótopo más duradero, para los elementos sin isótopos estables.</li>
+            <li data-i18n="ayuda-2"><strong>Familias:</strong> colores por familias; con «Bloques s, p, d, f», por el orbital que se está llenando (colores de Configuración electrónica). La línea en escalera separa metales y no metales. Disposición de la IUPAC: lutecio y laurencio en el grupo 3. Del 104 en adelante, borde discontinuo: sus propiedades son previstas, no medidas.</li>
+            <li data-i18n="ayuda-3"><strong>Estado:</strong> sólido, líquido o gas a la temperatura del termómetro y a 1 atm. La escala está comprimida. El helio no se solidifica a 1 atm; el carbono y el arsénico pasan de sólido a gas (subliman). Puntos de fusión y ebullición del CRC Handbook (2016). El astato, el francio y los del 100 en adelante nunca se han podido medir.</li>
+            <li data-i18n="ayuda-4"><strong>Descubrimiento:</strong> año en que cada elemento se descubrió o se aisló (o se identificó su compuesto, cuando fue antes). En 1869, los huecos que dejó Mendeléyev. Cada casilla lleva la bandera del país (con las fronteras de hoy) donde se descubrió; por ejemplo, en España, el wolframio (hermanos Elhuyar, 1783), y el platino lo describió Antonio de Ulloa (1748). El vanadio lo halló antes del Río en México (1801), pero se retractó.</li>
+            <li data-i18n="ayuda-5"><strong>En la vida diaria:</strong> un uso cotidiano de cada elemento, qué hay dentro de un móvil y el riesgo de suministro (índice de 1 a 10 del Servicio Geológico Británico, recogido por la Real Sociedad de Química).</li>
+            <li data-i18n="ayuda-6"><strong>Otras tablas:</strong> la tabla larga de 32 columnas, la de los isótopos (NUBASE 2020: unos 3100 núcleos con su semivida medida), el origen de los elementos (según Jennifer Johnson, 2019; aproximado) y seis tablas históricas. Cada una se amplía con ⤢ y se cierra con ✕ o Esc.</li>
+            <li data-i18n="ayuda-7"><strong>Masas atómicas:</strong> IUPAC. Entre corchetes, el número másico del isótopo más duradero, para los elementos sin isótopos estables.</li>
         </ul>
         <div class="card piensa">
             <h3>Piensa y comprueba</h3>

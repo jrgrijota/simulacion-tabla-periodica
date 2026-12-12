@@ -7,7 +7,7 @@
 'use strict';
 
 // ═════════ ESTADO ═════════
-const EST = { s: ['Sólido', '#c9d6e2'], l: ['Líquido', '#6cb8ff'], g: ['Gas', '#ffd166'], x: ['Sin medir', '#6f879b'] };
+const EST = { s: [i18n.t("Sólido"), '#c9d6e2'], l: [i18n.t("Líquido"), '#6cb8ff'], g: [i18n.t("Gas"), '#ffd166'], x: [i18n.t("Sin medir"), '#6f879b'] };
 const EST_CLARO = { s: '#5d7a93', l: '#1f6fc0', g: '#b07800', x: '#7d8c99' };
 const estCol = (e) => C.fondo === 'claro' ? EST_CLARO[e] : EST[e][1];
 function estadoEn(Z, t) {
@@ -62,18 +62,18 @@ function recuento(t) { const r = { g: 0, l: 0, s: 0, x: 0 }; for (let z = 1; z <
 function tarjetaTermometro(S) {
     const r = G.movil ? { x: 0, y: 0, w: 370, h: 210 } : ZONA.hueco(); let s = card(r.x, r.y, r.w, r.h, 20, C.card, C.pastEdge);
     const tTxt = `${fmtT(S.T)} °C`;
-    s += T(r.x + 24, r.y + 40, `Estado a <tspan fill="${C.cam}">${tTxt}</tspan> y 1 atm`, { fs: G.movil ? 21 : 26, w: 700 });
-    s += T(r.x + r.w - 24, r.y + (G.movil ? 64 : 40), 'escala comprimida', { fs: 15, a: 'end', c: C.mut, sys: true });
+    s += T(r.x + 24, r.y + 40, i18n.t("Estado a <tspan fill=\"{0}\">{1}</tspan> y 1 atm", { 0: C.cam, 1: tTxt }), { fs: G.movil ? 21 : 26, w: 700 });
+    s += T(r.x + r.w - 24, r.y + (G.movil ? 64 : 40), i18n.t("escala comprimida"), { fs: 15, a: 'end', c: C.mut, sys: true });
     const tx = r.x + 64, tw = r.w - 110, ty = r.y + (G.movil ? 86 : 86); const k = (t) => tx + fracT(t) * tw;
     S.desliz = { tipo: 'T', x: tx, w: tw, y: ty };
-    s += `<g class="desliz" data-slider="T" role="slider" tabindex="0" aria-label="Temperatura" aria-valuemin="-273" aria-valuemax="6000" aria-valuenow="${Math.round(S.T)}" aria-valuetext="${tTxt}">`;
+    s += `<g class="desliz" data-slider="T" role="slider" tabindex="0" aria-label="${i18n.t('Temperatura')}" aria-valuemin="-273" aria-valuemax="6000" aria-valuenow="${Math.round(S.T)}" aria-valuetext="${tTxt}">`;
     s += `<rect x="${tx - 40}" y="${ty - 18}" width="${tw + 60}" height="48" fill="transparent"/>`;
     s += `<circle cx="${tx - 22}" cy="${ty + 6}" r="17" fill="#6cb8ff" stroke="${C.ink}" stroke-width="2.4"/><rect x="${tx - 12}" y="${ty}" width="${tw + 12}" height="12" rx="6" fill="${C.hund}" stroke="${C.line}" stroke-width="1.5"/>`;
     s += `<rect x="${tx - 12}" y="${ty + 2}" width="${Math.max(0, k(S.T) - tx + 12)}" height="8" rx="4" fill="url(#termo)"/>`;
     (G.movil ? [[-273, '−273'], [0, '0'], [1000, '1000'], [6000, '6000 °C']] : [[-273, '−273'], [0, '0'], [1000, '1000'], [3000, '3000'], [6000, '6000 °C']]).forEach(([t, l]) => s += `<path d="M${k(t)} ${ty + 16}v7" stroke="#8fb3d1" stroke-width="1.6"/>` + T(k(t), ty + 40, l, { fs: 15, a: t === 6000 ? 'end' : 'middle', c: C.mut2, sys: true }));
     s += `<circle cx="${k(S.T)}" cy="${ty + 6}" r="14" fill="${C.cyan}" stroke="${C.ink}" stroke-width="3"/><circle cx="${k(S.T) - 4}" cy="${ty + 2}" r="3.6" fill="#fff" opacity=".6"/></g>`;
-    const ay = r.y + r.h - 50; let bx = r.x + 24; const at = G.movil ? [['25 °C', 25], ['37 °C', 37], ['100 °C', 100], ['1538 °C', 1538]] : [['25 °C', 25], ['37 °C · el cuerpo', 37], ['100 °C', 100], ['1538 °C · funde el hierro', 1538]];
-    at.forEach(([l, t]) => { const bw = T_w(l, 15) + 34; s += boton(bx, ay, bw, 36, l, Math.abs(S.T - t) < .5 ? C.cam : C.txt, Math.abs(S.T - t) < .5, 15, 'T:' + t, 'Poner ' + l.replace('·', ',')); bx += bw + 12; });
+    const ay = r.y + r.h - 50; let bx = r.x + 24; const at = G.movil ? [['25 °C', 25], ['37 °C', 37], ['100 °C', 100], ['1538 °C', 1538]] : [['25 °C', 25], [i18n.t("37 °C · el cuerpo"), 37], ['100 °C', 100], [i18n.t("1538 °C · funde el hierro"), 1538]];
+    at.forEach(([l, t]) => { const bw = T_w(l, 15) + 34; s += boton(bx, ay, bw, 36, l, Math.abs(S.T - t) < .5 ? C.cam : C.txt, Math.abs(S.T - t) < .5, 15, 'T:' + t, i18n.t('Poner {0}', { 0: l.replace('·', ',') })); bx += bw + 12; });
     return s;
 }
 function recuadroRecuento(S) {
@@ -90,20 +90,20 @@ function leyendaEstado() {
 
 // ═════════ DESCUBRIMIENTO ═════════
 const ANIO_MIN = 1600, ANIO_MAX = 2010;
-const ERAS = [['Antigüedad', '#c9a36b', (a) => a == null || a < 1600], ['1600-1799', '#ffb35c', (a) => a < 1800], ['1800-1868', '#ffd166', (a) => a < 1869],
-    ['1869-1939', '#3ddc97', (a) => a < 1940], ['desde 1940 (artificiales)', '#79b6ff', () => true]];
+const ERAS = [[i18n.t('Antigüedad'), '#c9a36b', (a) => a == null || a < 1600], ['1600-1799', '#ffb35c', (a) => a < 1800], ['1800-1868', '#ffd166', (a) => a < 1869],
+    ['1869-1939', '#3ddc97', (a) => a < 1940], [i18n.t("desde 1940 (artificiales)"), '#79b6ff', () => true]];
 const eraDe = (a) => ERAS.findIndex(e => e[2](a));
 const conocido = (Z, anio) => { const a = EL[Z - 1].a; return a == null || a <= anio; };
 // Huecos que Mendeléyev dejó: 1869 (eka-boro, eka-aluminio, eka-silicio) y 1871 (eka-manganeso)
 const prediccion = (Z) => ({ 21: 1869, 31: 1869, 32: 1869, 43: 1871 })[Z];
-const EKA = { 21: 'eka-boro', 31: 'eka-aluminio', 32: 'eka-silicio', 43: 'eka-manganeso' };
+const EKA = { 21: i18n.t('eka-boro'), 31: i18n.t('eka-aluminio'), 32: i18n.t('eka-silicio'), 43: i18n.t('eka-manganeso') };
 // Bandera del país (fronteras de hoy) donde se descubrió o aisló cada elemento
 const PAIS_DE = [['París y Londres', ['fr', 'gb']], ['Uppsala y Leeds', ['se', 'gb']], ['Estocolmo y Berlín', ['se', 'de']], ['EE. UU. y Rusia', ['us', 'ru']], ['Rusia y EE. UU.', ['ru', 'us']],
     ['Londres', ['gb']], ['Edimburgo', ['gb']], ['Cornualles', ['gb']], ['Estocolmo', ['se']], ['Uppsala', ['se']], ['Falun', ['se']], ['París', ['fr']], ['Montpellier', ['fr']],
     ['Copenhague', ['dk']], ['Hamburgo', ['de']], ['Berlín', ['de']], ['Freiberg', ['de']], ['Colonia', ['de']], ['Heidelberg', ['de']], ['Gotinga', ['de']], ['Karlsruhe', ['de']], ['Darmstadt', ['de']],
     ['Turku', ['fi']], ['Palermo', ['it']], ['Kazán', ['ru']], ['Dubna', ['ru']], ['Sibiu', ['ro']], ['Viena', ['at']], ['Oak Ridge', ['us']], ['Berkeley', ['us']], ['Chicago', ['us']], ['EE. UU.', ['us']],
     ['Ginebra', ['ch']], ['Montreal', ['ca']], ['RIKEN', ['jp']], ['Bergara', ['es']], ['Sudamérica', ['es']]];
-const PAIS_N = { gb: 'Reino Unido', se: 'Suecia', fr: 'Francia', dk: 'Dinamarca', de: 'Alemania', fi: 'Finlandia', it: 'Italia', ru: 'Rusia', ro: 'Rumanía', at: 'Austria', us: 'Estados Unidos', ch: 'Suiza', ca: 'Canadá', jp: 'Japón', es: 'España' };
+const PAIS_N = { gb: i18n.t("Reino Unido"), se: i18n.t("Suecia"), fr: i18n.t("Francia"), dk: i18n.t("Dinamarca"), de: i18n.t("Alemania"), fi: i18n.t("Finlandia"), it: i18n.t("Italia"), ru: i18n.t("Rusia"), ro: i18n.t("Rumanía"), at: i18n.t("Austria"), us: i18n.t("Estados Unidos"), ch: i18n.t("Suiza"), ca: i18n.t("Canadá"), jp: i18n.t("Japón"), es: i18n.t("España") };
 function paisesDe(Z) { const d = EL[Z - 1].d || ''; const p = PAIS_DE.find(([k]) => d.startsWith(k)); return p ? p[1] : []; }
 function bandera(c, x, y, w, h) {
     const r = (xx, yy, ww, hh, f) => `<rect x="${x + xx * w}" y="${y + yy * h}" width="${ww * w}" height="${hh * h}" fill="${f}"/>`;
@@ -141,76 +141,76 @@ function casillaDesc(Z, S, extra = {}) {
     const e = EL[Z - 1], a = S.anio, ok = conocido(Z, a), pr = prediccion(Z);
     const delRio = Z === 23 && a >= 1801 && a < 1830;
     if (!ok && pr && a >= pr) {
-        return casilla(Z, Object.assign({ col: C.cam, fondo: .08, dash: true, sinZ: true, simY: 30, simFs: 30, simC: C.cam, etiqueta: `Hueco: Mendeléyev predijo el ${EKA[Z]}`,
+        return casilla(Z, Object.assign({ col: C.cam, fondo: .08, dash: true, sinZ: true, simY: 30, simFs: 30, simC: C.cam, etiqueta: i18n.t("Hueco: Mendeléyev predijo el {0}", { 0: EKA[Z] }),
             dentro: () => '', sinTexto: true, extra: (x, y, CS) => T(x + CS / 2, y + CS * .58, '?', { fs: G.movil ? 20 : 32, w: 700, a: 'middle', c: C.cam }) + (G.movil ? '' : T(x + CS / 2, y + CS - 6, 'eka-' + { 21: 'B', 31: 'Al', 32: 'Si', 43: 'Mn' }[Z], { fs: 14, w: 700, a: 'middle', c: C.cam, sys: true })) }, extra));
     }
-    if (!ok) return casilla(Z, Object.assign({ col: delRio ? '#ffb35c' : '#5a7186', fondo: delRio ? .10 : .03, dash: true, sw: 1.2, sinZ: true, simC: hexA(C.mut, .35), etiqueta: `${Nombre(Z)}: aún sin descubrir`,
-        extra: delRio ? ((x, y, CS) => T(x + CS / 2, y + CS - 6, 'del Río', { fs: G.movil ? 9 : 12, w: 700, a: 'middle', c: C.exc, sys: true })) : null }, extra));
+    if (!ok) return casilla(Z, Object.assign({ col: delRio ? '#ffb35c' : '#5a7186', fondo: delRio ? .10 : .03, dash: true, sw: 1.2, sinZ: true, simC: hexA(C.mut, .35), etiqueta: i18n.t("{0}: aún sin descubrir", { 0: Nombre(Z) }),
+        extra: delRio ? ((x, y, CS) => T(x + CS / 2, y + CS - 6, i18n.t("del Río"), { fs: G.movil ? 9 : 12, w: 700, a: 'middle', c: C.exc, sys: true })) : null }, extra));
     const era = ERAS[eraDe(e.a)][1];
-    return casilla(Z, Object.assign({ col: era, fondo: Math.abs((e.a ?? 0) - a) <= 3 && e.a != null ? .62 : .30, txtZ: e.a == null ? 'ant.' : e.a, zc: C.claro2, etiqueta: `${Nombre(Z)}: ${e.a == null ? 'conocido desde la Antigüedad' : e.a}`,
+    return casilla(Z, Object.assign({ col: era, fondo: Math.abs((e.a ?? 0) - a) <= 3 && e.a != null ? .62 : .30, txtZ: e.a == null ? i18n.t('ant.') : e.a, zc: C.claro2, etiqueta: `${Nombre(Z)}: ${e.a == null ? i18n.t("conocido desde la Antigüedad") : e.a}`,
         sw: 1.8, simY: 42,
         extra: (x, y, CS) => banderas(Z, x, y, CS) }, extra));
 }
-const HITOS = [[1600, 'Antes de 1600 solo se conocían unos pocos metales, el carbono, el azufre y el arsénico.'],
-    [1669, '1669: Brand obtiene fósforo de la orina. Es el primer descubridor del que sabemos el nombre.'],
-    [1789, '1789: Lavoisier publica la primera lista de elementos químicos (33, con la luz y el calor).'],
-    [1807, '1807-1808: Davy aísla sodio, potasio, calcio y otros con la pila eléctrica.'],
-    [1860, '1860: Bunsen y Kirchhoff descubren el cesio y el rubidio mirando su espectro.'],
-    [1869, '1869: Mendeléyev ordena 63 elementos (con el flúor, aún sin aislar) y deja huecos para los que faltan.'],
-    [1875, '1875-1886: aparecen el galio, el escandio y el germanio, con las propiedades que predijo.'],
-    [1894, '1894-1898: Ramsay descubre los gases nobles, una columna entera que nadie esperaba.'],
-    [1913, '1913: Moseley mide el número atómico y quedan claros los huecos que faltan.'],
-    [1937, '1937: el tecnecio, primer elemento hecho por el ser humano.'],
-    [1940, 'Desde 1940: los elementos más pesados se fabrican en laboratorio, a veces de átomo en átomo.'],
-    [2010, '2010: con el teneso se completa la séptima fila.']];
+const HITOS = [[1600, i18n.t("Antes de 1600 solo se conocían unos pocos metales, el carbono, el azufre y el arsénico.")],
+    [1669, i18n.t("1669: Brand obtiene fósforo de la orina. Es el primer descubridor del que sabemos el nombre.")],
+    [1789, i18n.t("1789: Lavoisier publica la primera lista de elementos químicos (33, con la luz y el calor).")],
+    [1807, i18n.t("1807-1808: Davy aísla sodio, potasio, calcio y otros con la pila eléctrica.")],
+    [1860, i18n.t("1860: Bunsen y Kirchhoff descubren el cesio y el rubidio mirando su espectro.")],
+    [1869, i18n.t("1869: Mendeléyev ordena 63 elementos (con el flúor, aún sin aislar) y deja huecos para los que faltan.")],
+    [1875, i18n.t("1875-1886: aparecen el galio, el escandio y el germanio, con las propiedades que predijo.")],
+    [1894, i18n.t("1894-1898: Ramsay descubre los gases nobles, una columna entera que nadie esperaba.")],
+    [1913, i18n.t("1913: Moseley mide el número atómico y quedan claros los huecos que faltan.")],
+    [1937, i18n.t("1937: el tecnecio, primer elemento hecho por el ser humano.")],
+    [1940, i18n.t("Desde 1940: los elementos más pesados se fabrican en laboratorio, a veces de átomo en átomo.")],
+    [2010, i18n.t("2010: con el teneso se completa la séptima fila.")]];
 function tarjetaAnios(S) {
     const r = G.movil ? { x: 0, y: 0, w: 370, h: 250 } : ZONA.hueco(); let s = card(r.x, r.y, r.w, r.h, 20, C.card, C.pastEdge);
     const n = EL.filter((e, i) => conocido(i + 1, S.anio)).length;
-    s += T(r.x + 24, r.y + 40, `Hasta <tspan fill="${C.cam}">${S.anio <= ANIO_MIN ? 'la Antigüedad' : S.anio}</tspan>: ${n} elementos`, { fs: G.movil ? 21 : 26, w: 700 });
+    s += T(r.x + 24, r.y + 40, i18n.t("Hasta <tspan fill=\"{0}\">{1}</tspan>: {2} elementos", { 0: C.cam, 1: S.anio <= ANIO_MIN ? i18n.t("la Antigüedad") : S.anio, 2: n }), { fs: G.movil ? 21 : 26, w: 700 });
     const tx = r.x + 30, tw = r.w - 60, ty = r.y + (G.movil ? 64 : 58); const k = (a) => tx + (a - ANIO_MIN) / (ANIO_MAX - ANIO_MIN) * tw;
     S.desliz = { tipo: 'anio', x: tx, w: tw, y: ty };
-    s += `<g class="desliz" data-slider="anio" role="slider" tabindex="0" aria-label="Año" aria-valuemin="${ANIO_MIN}" aria-valuemax="${ANIO_MAX}" aria-valuenow="${S.anio}"><rect x="${tx - 20}" y="${ty - 18}" width="${tw + 40}" height="46" fill="transparent"/>`;
+    s += `<g class="desliz" data-slider="anio" role="slider" tabindex="0" aria-label="${i18n.t('Año')}" aria-valuemin="${ANIO_MIN}" aria-valuemax="${ANIO_MAX}" aria-valuenow="${S.anio}"><rect x="${tx - 20}" y="${ty - 18}" width="${tw + 40}" height="46" fill="transparent"/>`;
     s += `<rect x="${tx}" y="${ty}" width="${tw}" height="12" rx="6" fill="${C.hund}" stroke="${C.line}" stroke-width="1.5"/><rect x="${tx}" y="${ty + 2}" width="${k(S.anio) - tx}" height="8" rx="4" fill="url(#tiempo)"/>`;
     (G.movil ? [1600, 1800, 2000] : [1600, 1700, 1800, 1900, 2000]).forEach(a => s += `<path d="M${k(a)} ${ty + 16}v7" stroke="#8fb3d1" stroke-width="1.6"/>` + T(k(a), ty + (G.movil ? 40 : 36), a, { fs: 15, a: 'middle', c: C.mut2, sys: true }));
     s += `<circle cx="${k(S.anio)}" cy="${ty + 6}" r="14" fill="${C.cyan}" stroke="${C.ink}" stroke-width="3"/></g>`;
     const hito = HITOS.slice().reverse().find(h => S.anio >= h[0]) || HITOS[0];
     partir(hito[1], r.w - 48, G.movil ? 16 : 16).slice(0, G.movil ? 3 : 2).forEach((l, i) => s += T(r.x + 24, ty + (G.movil ? 64 : 59) + i * (G.movil ? 20 : 20), l, { fs: 16, c: C.claro, sys: true }));
     const ay = r.y + r.h - (G.movil ? 50 : 46); let bx = r.x + 24, fsA = 15;
-    const at = G.movil ? [['1600', 1600], ['1869', 1869], ['1913', 1913], ['Hoy', 2010]] : [['Antigüedad', 1600], ['1789 · Lavoisier', 1789], ['1869 · Mendeléyev', 1869], ['1913 · Moseley', 1913], ['Hoy', 2010]];
+    const at = G.movil ? [['1600', 1600], ['1869', 1869], ['1913', 1913], [i18n.t("Hoy"), 2010]] : [[i18n.t('Antigüedad'), 1600], ['1789 · Lavoisier', 1789], [i18n.t("1869 · Mendeléyev"), 1869], ['1913 · Moseley', 1913], [i18n.t("Hoy"), 2010]];
     const anchoA = (f) => at.reduce((t, [l]) => t + T_w(l, f) + 36, -10); while (anchoA(fsA) > r.w - 48 && fsA > 13) fsA -= .5;
-    at.forEach(([l, a]) => { const bw = T_w(l, fsA) + 26; s += boton(bx, ay, bw, 36, l, S.anio === a ? C.cam : C.txt, S.anio === a, fsA, 'anio:' + a, 'Ir a ' + l.replace('·', ',')); bx += bw + 10; });
+    at.forEach(([l, a]) => { const bw = T_w(l, fsA) + 26; s += boton(bx, ay, bw, 36, l, S.anio === a ? C.cam : C.txt, S.anio === a, fsA, 'anio:' + a, i18n.t('Ir a {0}', { 0: l.replace('·', ',') })); bx += bw + 10; });
     return s;
 }
 function leyendaDesc() {
     const lx = G.X0 - 38, ly = cy(9) - 10; let s = '';
-    ERAS.forEach(([t, c], i) => { const yy = ly + i * 24; s += `<rect x="${lx}" y="${yy}" width="16" height="16" rx="4" fill="${hexA(c, .5)}" stroke="${colTema(c)}" stroke-width="1.4"/>` + T(lx + 22, yy + 13, t.replace(' (artificiales)', ''), { fs: 15, c: C.mut, sys: true }); });
-    const yy = ly + 5 * 24 + 4; s += bandera('se', lx - 2, yy + 3, 17, 11.5) + bandera('fr', lx + 18, yy + 3, 17, 11.5) + T(lx + 40, yy + 13, 'país donde', { fs: 15, c: C.mut, sys: true }) + T(lx + 40, yy + 31, 'se descubrió', { fs: 15, c: C.mut, sys: true });
+    ERAS.forEach(([t, c], i) => { const yy = ly + i * 24; s += `<rect x="${lx}" y="${yy}" width="16" height="16" rx="4" fill="${hexA(c, .5)}" stroke="${colTema(c)}" stroke-width="1.4"/>` + T(lx + 22, yy + 13, (i === 4 ? i18n.t('desde 1940') : t), { fs: 15, c: C.mut, sys: true }); });
+    const yy = ly + 5 * 24 + 4; s += bandera('se', lx - 2, yy + 3, 17, 11.5) + bandera('fr', lx + 18, yy + 3, 17, 11.5) + T(lx + 40, yy + 13, i18n.t("país donde"), { fs: 15, c: C.mut, sys: true }) + T(lx + 40, yy + 31, i18n.t("se descubrió"), { fs: 15, c: C.mut, sys: true });
     return s;
 }
 
 // ═════════ EN LA VIDA DIARIA ═════════
 const PARTE_COL = { pantalla: '#4cc9f0', bateria: '#3ddc97', chips: '#ffd166', 'imanes y vibración': '#ff8a7a', carcasa: '#c9d6e2' };
-const RIESGO = [['alto (7,6 o más)', '#ff6b5a', (r) => r >= 7.6], ['medio (5,5 a 7,5)', '#ffb35c', (r) => r >= 5.5], ['bajo (menos de 5,5)', '#3ddc97', (r) => r != null], ['sin dato', '#6f879b', () => true]];
+const RIESGO = [[i18n.t("alto (7,6 o más)"), '#ff6b5a', (r) => r >= 7.6], [i18n.t("medio (5,5 a 7,5)"), '#ffb35c', (r) => r >= 5.5], [i18n.t("bajo (menos de 5,5)"), '#3ddc97', (r) => r != null], [i18n.t("sin dato"), '#6f879b', () => true]];
 const riesgoDe = (Z) => RIESGO.findIndex(x => x[2](EL[Z - 1].r));
 function parteMovil(Z) { const p = Object.entries(MOVIL).find(([k, v]) => v.includes(Z)); return p ? p[0] : null; }
 function casillaDiaria(Z, S, extra = {}) {
     const e = EL[Z - 1];
     if (S.modoD === 'movil') {
         const p = parteMovil(Z);
-        return casilla(Z, Object.assign({ col: p ? PARTE_COL[p] : '#5a7186', fondo: p ? (S.parte && S.parte !== p ? .12 : .45) : .05, dim: p ? (S.parte && S.parte !== p ? .45 : null) : .35, sw: p ? 2.4 : 1.2, etiqueta: `${Nombre(Z)}${p ? ': ' + p : ''}` }, extra));
+        return casilla(Z, Object.assign({ col: p ? PARTE_COL[p] : '#5a7186', fondo: p ? (S.parte && S.parte !== p ? .12 : .45) : .05, dim: p ? (S.parte && S.parte !== p ? .45 : null) : .35, sw: p ? 2.4 : 1.2, etiqueta: `${Nombre(Z)}${p ? ': ' + i18n.t(p) : ''}` }, extra));
     }
     if (S.modoD === 'riesgo') {
         const i = riesgoDe(Z), c = RIESGO[i][1];
-        return casilla(Z, Object.assign({ col: c, fondo: i === 3 ? .06 : .40, txtZ: e.r ? fmt(e.r, 1) : '', zc: C.claro2, etiqueta: `${Nombre(Z)}: riesgo ${RIESGO[i][0]}` }, extra));
+        return casilla(Z, Object.assign({ col: c, fondo: i === 3 ? .06 : .40, txtZ: e.r ? fmt(e.r, 1) : '', zc: C.claro2, etiqueta: i18n.t('{0}: riesgo {1}', { 0: Nombre(Z), 1: RIESGO[i][0] }) }, extra));
     }
     const col = Z >= 99 ? '#5a7186' : ICONO_COL[e.i];
-    return casilla(Z, Object.assign({ col, fondo: .18, sinZ: true, simY: 23, simFs: 21, etiqueta: `${Nombre(Z)}: ${e.u}`,
+    return casilla(Z, Object.assign({ col, fondo: .18, sinZ: true, simY: 23, simFs: 21, etiqueta: `${Nombre(Z)}: ${i18n.t(e.u)}`,
         dentro: (x, y, CS) => icono(e.i, x + CS / 2 - 13 * CS / 63 * 1.05, y + 27 * CS / 63, 1.05 * CS / 63) }, extra));
 }
 function tarjetaDiaria(S) {
     const r = G.movil ? { x: 0, y: 0, w: 370, h: 230 } : ZONA.hueco(); let s = card(r.x, r.y, r.w, r.h, 20, C.card, C.pastEdge);
     if (S.modoD === 'movil') {
-        s += T(r.x + 24, r.y + 40, '¿Qué hay dentro de un móvil?', { fs: G.movil ? 20 : 26, w: 700 });
+        s += T(r.x + 24, r.y + 40, i18n.t("¿Qué hay dentro de un móvil?"), { fs: G.movil ? 20 : 26, w: 700 });
         // móvil dibujado en piezas
         const mx = r.x + r.w - (G.movil ? 90 : 120), my = r.y + 20;
         if (!G.movil) {
@@ -219,26 +219,26 @@ function tarjetaDiaria(S) {
         }
         let bx = r.x + 24, by = r.y + 64;
         Object.keys(MOVIL).forEach((p) => {
-            const t = `${p[0].toUpperCase() + p.slice(1)} · ${MOVIL[p].length}`, bw = T_w(t, 15) + 40;
+            const tp = i18n.t(p), t = `${tp[0].toUpperCase() + tp.slice(1)} · ${MOVIL[p].length}`, bw = T_w(t, 15) + 40;
             if (bx + bw > r.x + r.w - (G.movil ? 20 : 150)) { bx = r.x + 24; by += 46; }
-            s += `<g class="btn-lienzo" data-accion="parte:${p}" role="button" tabindex="0" aria-pressed="${S.parte === p}" aria-label="${esc(p)}">` + pill(bx, by, bw, 36, S.parte === p ? hexA(PARTE_COL[p], .5) : C.panel, colTema(PARTE_COL[p]), S.parte === p ? 2.5 : 1.5) + `<circle cx="${bx + 16}" cy="${by + 18}" r="6" fill="${PARTE_COL[p]}" stroke="${C.ink}" stroke-width="1"/>` + T(bx + 28, by + 23, t, { fs: 15, w: 600, sys: true }) + `</g>`;
+            s += `<g class="btn-lienzo" data-accion="parte:${p}" role="button" tabindex="0" aria-pressed="${S.parte === p}" aria-label="${esc(tp)}">` + pill(bx, by, bw, 36, S.parte === p ? hexA(PARTE_COL[p], .5) : C.panel, colTema(PARTE_COL[p]), S.parte === p ? 2.5 : 1.5) + `<circle cx="${bx + 16}" cy="${by + 18}" r="6" fill="${PARTE_COL[p]}" stroke="${C.ink}" stroke-width="1"/>` + T(bx + 28, by + 23, t, { fs: 15, w: 600, sys: true }) + `</g>`;
             bx += bw + 10;
         });
-        s += T(r.x + 24, r.y + r.h - 20, 'Unos 30 elementos en cada móvil; muchos se reciclan muy poco.', { fs: 15, c: C.mut, sys: true });
+        s += T(r.x + 24, r.y + r.h - 20, i18n.t("Unos 30 elementos en cada móvil; muchos se reciclan muy poco."), { fs: 15, c: C.mut, sys: true });
         return s;
     }
     if (S.modoD === 'riesgo') {
-        s += T(r.x + 24, r.y + 40, '¿Se pueden acabar?', { fs: G.movil ? 21 : 26, w: 700 });
+        s += T(r.x + 24, r.y + 40, i18n.t("¿Se pueden acabar?"), { fs: G.movil ? 21 : 26, w: 700 });
         let yy = r.y + 74; RIESGO.forEach(([t, c], i) => { const xx = r.x + 24 + (i % 2) * (G.movil ? 170 : 220), y2 = yy + Math.floor(i / 2) * 28; s += `<rect x="${xx}" y="${y2 - 14}" width="18" height="18" rx="4" fill="${hexA(c, .55)}" stroke="${colTema(c)}" stroke-width="1.4"/>` + T(xx + 26, y2, t, { fs: 15, c: C.claro, sys: true }); });
-        const L = ['Riesgo de suministro, de 1 a 10: depende de cuánto hay, de cuántos países lo sacan y de si se recicla o se puede sustituir.',
-            'Estaño, tantalio, wolframio y oro son «minerales de conflicto».'];
+        const L = [i18n.t("Riesgo de suministro, de 1 a 10: depende de cuánto hay, de cuántos países lo sacan y de si se recicla o se puede sustituir."),
+            i18n.t("Estaño, tantalio, wolframio y oro son «minerales de conflicto».")];
         let ty = r.y + 140; L.forEach(l => partir(l, r.w - 48, 15.5).forEach((t) => { if (ty < r.y + r.h - 8) s += T(r.x + 24, ty, t, { fs: 15.5, c: C.mut, sys: true }); ty += 19; }));
         return s;
     }
-    s += T(r.x + 24, r.y + 40, '¿Para qué sirve cada elemento?', { fs: G.movil ? 20 : 26, w: 700 });
-    const L = ['Cada casilla dibuja un uso de todos los días.', 'Toca una para leerlo. Los más pesados solo existen en el laboratorio: se han hecho unos pocos átomos.'];
+    s += T(r.x + 24, r.y + 40, i18n.t("¿Para qué sirve cada elemento?"), { fs: G.movil ? 20 : 26, w: 700 });
+    const L = [i18n.t("Cada casilla dibuja un uso de todos los días."), i18n.t("Toca una para leerlo. Los más pesados solo existen en el laboratorio: se han hecho unos pocos átomos.")];
     let ty = r.y + 76; L.forEach(l => partir(l, G.movil ? r.w - 48 : 420, 17).forEach((t) => { s += T(r.x + 24, ty, t, { fs: 17, c: C.claro, sys: true }); ty += 23; }));
-    if (!G.movil) [['luz', 'bombillas'], ['bateria', 'baterías'], ['medicina', 'medicina'], ['chip', 'chips'], ['joya', 'joyas']].forEach(([ic, t], i) => { const xx = r.x + 452 + (i % 3) * 78, yy = r.y + 58 + Math.floor(i / 3) * 66; s += icono(ic, xx, yy, 1.5) + T(xx + 20, yy + 58, t, { fs: 15, a: 'middle', c: C.mut, sys: true }); });
+    if (!G.movil) [['luz', 'bombillas'], ['bateria', i18n.t("baterías")], ['medicina', 'medicina'], ['chip', 'chips'], ['joya', 'joyas']].forEach(([ic, t], i) => { const xx = r.x + 452 + (i % 3) * 78, yy = r.y + 58 + Math.floor(i / 3) * 66; s += icono(ic, xx, yy, 1.5) + T(xx + 20, yy + 58, i18n.t(t), { fs: 15, a: 'middle', c: C.mut, sys: true }); });
     return s;
 }
 
@@ -246,19 +246,19 @@ function tarjetaDiaria(S) {
 function tarjetaFamilias(S) {
     const r = G.movil ? { x: 0, y: 0, w: 370, h: 250 } : ZONA.hueco(); let s = card(r.x, r.y, r.w, r.h, 20, C.card, C.pastEdge);
     if (S.bloques) {
-        s += T(r.x + 24, r.y + 40, 'Bloques: qué orbital se está llenando', { fs: G.movil ? 19 : 24, w: 700 });
-        ['s', 'p', 'd', 'f'].forEach((b, i) => { const xx = r.x + 24 + i * (G.movil ? 82 : 110); s += `<g class="btn-lienzo" data-accion="bloques-expl" role="button" tabindex="0" aria-label="Bloque ${b}"><rect x="${xx}" y="${r.y + 64}" width="${G.movil ? 70 : 92}" height="56" rx="12" fill="${hexA(BL[b], .35)}" stroke="${blCol(b)}" stroke-width="2"/>` + T(xx + (G.movil ? 35 : 46), r.y + 102, b, { fs: 30, w: 700, a: 'middle', c: blCol(b) }) + `</g>`; });
-        s += T(r.x + 24, r.y + r.h - 22, 'Toca una letra para saber qué es un bloque.', { fs: 16, c: C.mut, sys: true });
+        s += T(r.x + 24, r.y + 40, i18n.t("Bloques: qué orbital se está llenando"), { fs: G.movil ? 19 : 24, w: 700 });
+        ['s', 'p', 'd', 'f'].forEach((b, i) => { const xx = r.x + 24 + i * (G.movil ? 82 : 110); s += `<g class="btn-lienzo" data-accion="bloques-expl" role="button" tabindex="0" aria-label="${i18n.t('Bloque {0}', { 0: b })}"><rect x="${xx}" y="${r.y + 64}" width="${G.movil ? 70 : 92}" height="56" rx="12" fill="${hexA(BL[b], .35)}" stroke="${blCol(b)}" stroke-width="2"/>` + T(xx + (G.movil ? 35 : 46), r.y + 102, b, { fs: 30, w: 700, a: 'middle', c: blCol(b) }) + `</g>`; });
+        s += T(r.x + 24, r.y + r.h - 22, i18n.t("Toca una letra para saber qué es un bloque."), { fs: 16, c: C.mut, sys: true });
         return s;
     }
-    s += T(r.x + 24, r.y + 40, 'Familias de elementos', { fs: G.movil ? 21 : 26, w: 700 }) + (G.movil ? '' : T(r.x + 300, r.y + 40, 'toca un número de grupo o de periodo', { fs: 16, c: C.mut, sys: true }));
+    s += T(r.x + 24, r.y + 40, i18n.t("Familias de elementos"), { fs: G.movil ? 21 : 26, w: 700 }) + (G.movil ? '' : T(r.x + 300, r.y + 40, i18n.t("toca un número de grupo o de periodo"), { fs: 16, c: C.mut, sys: true }));
     const ks = ['alc', 'alt', 'tra', 'otm', 'lan', 'act', 'sem', 'nom', 'hal', 'gn'];
     ks.forEach((k, i) => { const col = G.movil ? 2 : 3, xx = r.x + 24 + (i % col) * (G.movil ? 176 : 220), yy = r.y + 70 + Math.floor(i / col) * (G.movil ? 30 : 32);
-        s += `<rect x="${xx}" y="${yy - 15}" width="20" height="20" rx="5" fill="${hexA(FAM[k][1], .5)}" stroke="${colTema(FAM[k][1])}" stroke-width="1.6"/>` + T(xx + 28, yy, G.movil && k === "tra" ? "Transición" : FAM[k][0], { fs: 16, c: C.claro, sys: true }); });
+        s += `<rect x="${xx}" y="${yy - 15}" width="20" height="20" rx="5" fill="${hexA(FAM[k][1], .5)}" stroke="${colTema(FAM[k][1])}" stroke-width="1.6"/>` + T(xx + 28, yy, G.movil && k === "tra" ? i18n.t("Transición") : FAM[k][0], { fs: 16, c: C.claro, sys: true }); });
     return s;
 }
 function leyendaEscalera() {
     const lx = G.X0 - 38, ly = cy(9) + 10;
-    return `<g class="btn-lienzo" data-accion="escalera" role="button" tabindex="0" aria-label="Qué separa la escalera"><rect x="${lx - 4}" y="${ly}" width="130" height="110" fill="transparent"/><path d="M${lx} ${ly + 8}h22v22h22" fill="none" stroke="${C.esc}" stroke-width="3.6" stroke-linejoin="round"/>` +
-        T(lx, ly + 58, 'frontera entre', { fs: 15, c: C.mut, sys: true }) + T(lx, ly + 78, 'metales y', { fs: 15, c: C.mut, sys: true }) + T(lx, ly + 98, 'no metales', { fs: 15, c: C.mut, sys: true }) + `</g>`;
+    return `<g class="btn-lienzo" data-accion="escalera" role="button" tabindex="0" aria-label="${i18n.t('Qué separa la escalera')}"><rect x="${lx - 4}" y="${ly}" width="130" height="110" fill="transparent"/><path d="M${lx} ${ly + 8}h22v22h22" fill="none" stroke="${C.esc}" stroke-width="3.6" stroke-linejoin="round"/>` +
+        T(lx, ly + 58, i18n.t("frontera entre"), { fs: 15, c: C.mut, sys: true }) + T(lx, ly + 78, i18n.t('metales y'), { fs: 15, c: C.mut, sys: true }) + T(lx, ly + 98, i18n.t("no metales"), { fs: 15, c: C.mut, sys: true }) + `</g>`;
 }

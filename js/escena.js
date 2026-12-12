@@ -46,7 +46,7 @@ function casillaVista(Z) {
     if (S.bloques) o.col = BL[bloqueDe(Z)];
     else if (Z === 1 && s && s.t === 'grupo' && s.g === 1) o.col = '#ffe27a';
     o.sw = en ? 2.6 : 1.8; o.fondo = en ? (Z === 1 && s.t === 'grupo' ? .18 : .42) : C.tileA;
-    o.etiqueta = `${Nombre(Z)}, número atómico ${Z}`;
+    o.etiqueta = i18n.t("{0}, número atómico {1}", { 0: Nombre(Z), 1: Z });
     return casilla(Z, o);
 }
 function dibujarTabla() {
@@ -100,15 +100,15 @@ function dibujarExtras(sinSello) {
     let s = '';
     if (G.movil) return s;
     if (S.vista === 'familias' && !S.bloques && S.metales) s += leyendaEscalera();
-    if (S.vista === 'familias' && S.bloques) ['s', 'p', 'd', 'f'].forEach((b, i) => s += `<g class="btn-lienzo" data-accion="bloques-expl" role="button" tabindex="0" aria-label="Bloque ${b}"><rect x="${G.X0 - 38 + (i % 2) * 64}" y="${cy(9) + Math.floor(i / 2) * 64}" width="56" height="56" rx="12" fill="${hexA(BL[b], .35)}" stroke="${blCol(b)}" stroke-width="2"/>` + T(G.X0 - 10 + (i % 2) * 64, cy(9) + 38 + Math.floor(i / 2) * 64, b, { fs: 28, w: 700, a: 'middle', c: blCol(b) }) + `</g>`);
+    if (S.vista === 'familias' && S.bloques) ['s', 'p', 'd', 'f'].forEach((b, i) => s += `<g class="btn-lienzo" data-accion="bloques-expl" role="button" tabindex="0" aria-label="${i18n.t('Bloque {0}', { 0: b })}"><rect x="${G.X0 - 38 + (i % 2) * 64}" y="${cy(9) + Math.floor(i / 2) * 64}" width="56" height="56" rx="12" fill="${hexA(BL[b], .35)}" stroke="${blCol(b)}" stroke-width="2"/>` + T(G.X0 - 10 + (i % 2) * 64, cy(9) + 38 + Math.floor(i / 2) * 64, b, { fs: 28, w: 700, a: 'middle', c: blCol(b) }) + `</g>`);
     if (S.vista === 'estado') {
         s += leyendaEstado() + recuadroRecuento(S);
-        if (S.sello && !sinSello) s += sello(cx(5) + 16, cy(4) + 8, '¡A 37 °C YA SON LÍQUIDOS!', 'el galio (30 °C) y el cesio (28 °C)', -4, 'sello-lienzo sello-vivo') +
+        if (S.sello && !sinSello) s += sello(cx(5) + 16, cy(4) + 8, i18n.t("¡A 37 °C YA SON LÍQUIDOS!"), i18n.t("el galio (30 °C) y el cesio (28 °C)"), -4, 'sello-lienzo sello-vivo') +
             `<g class="sello-vivo">${flecha(cx(5) + 378, cy(4) + 34, cx(13) - 8, cy(4) + 30, C.cam, 2.6, 11)}${flecha(cx(5) + 30, cy(5) + 28, cx(1) + G.CS + 6, cy(6) + 16, C.cam, 2.6, 11)}</g>`;
     }
     if (S.vista === 'descubrimiento') s += leyendaDesc();
     if (S.vista === 'diaria' && S.modoD === 'riesgo') {
-        const lx = G.X0 - 38, ly = cy(9) + 4; s += T(lx, ly + 10, 'Riesgo de', { fs: 15, w: 600, c: C.mut, sys: true }) + T(lx, ly + 30, 'suministro', { fs: 15, w: 600, c: C.mut, sys: true }) + T(lx, ly + 54, 'Fuente: BGS', { fs: 15, c: C.mut, sys: true }) + T(lx, ly + 74, 'y RSC', { fs: 15, c: C.mut, sys: true });
+        const lx = G.X0 - 38, ly = cy(9) + 4; s += T(lx, ly + 10, i18n.t("Riesgo de"), { fs: 15, w: 600, c: C.mut, sys: true }) + T(lx, ly + 30, i18n.t('suministro'), { fs: 15, w: 600, c: C.mut, sys: true }) + T(lx, ly + 54, i18n.t("Fuente: BGS"), { fs: 15, c: C.mut, sys: true }) + T(lx, ly + 74, i18n.t('y RSC'), { fs: 15, c: C.mut, sys: true });
     }
     return s;
 }
@@ -345,25 +345,25 @@ function iniciarEventos() {
 
 // ── Cabecera y fila de contexto (HTML) ──
 const FRASES = {
-    familias: ['Tocad un número de grupo o de periodo, o una casilla: la explicación sale en grande', 'la tabla apaga lo demás y resalta lo que se explica'],
-    estado: ['Moved el termómetro: cada casilla dibuja sus partículas como sólido, líquido o gas', 'a 1 atm; los elementos más pesados nunca se han podido medir'],
-    descubrimiento: ['Moved el año: aparecen los elementos según se descubrieron', 'en 1869, los huecos de Mendeléyev; abajo, la bandera del país donde se descubrió'],
-    diaria: ['Cada casilla dibuja un uso de todos los días; tocad una para leerlo', 'cambiad a «Dentro de un móvil» o a «Riesgo de suministro»'],
-    otras: ['Nueve maneras de ordenar los mismos elementos: cada una enseña algo que la tabla habitual esconde', 'menos interactivas: al tocar una casilla solo se ve el nombre del elemento'],
+    familias: [i18n.t("Tocad un número de grupo o de periodo, o una casilla: la explicación sale en grande"), i18n.t("la tabla apaga lo demás y resalta lo que se explica")],
+    estado: [i18n.t("Moved el termómetro: cada casilla dibuja sus partículas como sólido, líquido o gas"), i18n.t("a 1 atm; los elementos más pesados nunca se han podido medir")],
+    descubrimiento: [i18n.t("Moved el año: aparecen los elementos según se descubrieron"), i18n.t("en 1869, los huecos de Mendeléyev; abajo, la bandera del país donde se descubrió")],
+    diaria: [i18n.t("Cada casilla dibuja un uso de todos los días; tocad una para leerlo"), i18n.t("cambiad a «Dentro de un móvil» o a «Riesgo de suministro»")],
+    otras: [i18n.t("Nueve maneras de ordenar los mismos elementos: cada una enseña algo que la tabla habitual esconde"), i18n.t("menos interactivas: al tocar una casilla solo se ve el nombre del elemento")],
 };
 function actualizarUI() {
     document.querySelectorAll('.vistas .carril-btn').forEach(b => { const on = b.dataset.vista === S.vista; b.setAttribute('aria-selected', String(on)); b.classList.toggle('active', on); });
-    const fr = S.vista === 'otras' && S.ampliada === 'isotopos' ? ['La tabla de los isótopos: los estables forman una franja estrecha, el «valle de la estabilidad»', 'tocad una casilla de la ampliación para ver el núcleo y cuánto dura'] : FRASES[S.vista];
+    const fr = S.vista === 'otras' && S.ampliada === 'isotopos' ? [i18n.t("La tabla de los isótopos: los estables forman una franja estrecha, el «valle de la estabilidad»"), i18n.t("tocad una casilla de la ampliación para ver el núcleo y cuánto dura")] : FRASES[S.vista];
     const girar = G.movil && S.ampliada && innerHeight > innerWidth;
-    $('frase').innerHTML = `<strong>${girar ? 'Girad el móvil para ver esta tabla más grande' : fr[0]}</strong><em>${fr[1]}</em>`;
+    $('frase').innerHTML = `<strong>${girar ? i18n.t("Girad el móvil para ver esta tabla más grande") : fr[0]}</strong><em>${fr[1]}</em>`;
     const ac = $('acciones'); let h = '';
-    if (S.vista === 'familias') h = `<button type="button" class="boton-suelto interruptor" data-ui="bloques" aria-pressed="${S.bloques}"><span class="perilla" aria-hidden="true"></span>Bloques s, p, d, f</button><button type="button" class="boton-suelto interruptor" data-ui="metales" aria-pressed="${S.metales}"><span class="perilla" aria-hidden="true"></span>Metales y no metales</button>`;
-    if (S.vista === 'estado') h = `<button type="button" class="boton-suelto boton-accion${S.calentando ? ' activo' : ''}" data-ui="calentar">${S.calentando ? '❚❚ Parar' : '▶ Calentar despacio'}</button>`;
-    if (S.vista === 'descubrimiento') h = `<button type="button" class="boton-suelto boton-accion${S.recorriendo ? ' activo' : ''}" data-ui="historia">${S.recorriendo ? '❚❚ Parar' : '▶ Recorrer la historia'}</button>`;
-    if (S.vista === 'diaria') h = `<div class="carril modo-d" role="radiogroup" aria-label="Qué ver">${[['usos', 'Usos'], ['movil', 'Dentro de un móvil'], ['riesgo', 'Riesgo de suministro']].map(([k, t]) => `<button type="button" class="carril-btn" role="radio" data-ui="modo:${k}" aria-checked="${S.modoD === k}">${t}</button>`).join('')}</div>`;
-    if (S.vista === 'otras' && S.ampliada === 'isotopos') h = `<button type="button" class="boton-suelto boton-accion" data-ui="carbono">Ir al carbono</button>`;
-    if (G.movil && S.vista !== 'otras') h += `<div class="carril mitades" role="radiogroup" aria-label="Mitad de la tabla"><button type="button" class="carril-btn" role="radio" data-ui="mitad:0" aria-checked="${!S.mitad}">Grupos 1–9</button><button type="button" class="carril-btn" role="radio" data-ui="mitad:1" aria-checked="${!!S.mitad}">10–18</button></div>`;
-    h += `<button type="button" class="boton-suelto boton-redondo solo-movil-b" data-reenvia="btn-ayuda" aria-label="Ayuda">?</button><button type="button" class="boton-suelto boton-redondo solo-movil-b boton-retos" data-reenvia="btn-retos" aria-label="Retos"><span aria-hidden="true">★</span></button>`;
+    if (S.vista === 'familias') h = `<button type="button" class="boton-suelto interruptor" data-ui="bloques" aria-pressed="${S.bloques}"><span class="perilla" aria-hidden="true"></span>${i18n.t('Bloques s, p, d, f')}</button><button type="button" class="boton-suelto interruptor" data-ui="metales" aria-pressed="${S.metales}"><span class="perilla" aria-hidden="true"></span>${i18n.t('Metales y no metales')}</button>`;
+    if (S.vista === 'estado') h = `<button type="button" class="boton-suelto boton-accion${S.calentando ? ' activo' : ''}" data-ui="calentar">${S.calentando ? i18n.t('❚❚ Parar') : i18n.t('▶ Calentar despacio')}</button>`;
+    if (S.vista === 'descubrimiento') h = `<button type="button" class="boton-suelto boton-accion${S.recorriendo ? ' activo' : ''}" data-ui="historia">${S.recorriendo ? i18n.t('❚❚ Parar') : i18n.t('▶ Recorrer la historia')}</button>`;
+    if (S.vista === 'diaria') h = `<div class="carril modo-d" role="radiogroup" aria-label="${i18n.t('Qué ver')}">${[['usos', i18n.t('Usos')], ['movil', i18n.t('Dentro de un móvil')], ['riesgo', i18n.t('Riesgo de suministro')]].map(([k, t]) => `<button type="button" class="carril-btn" role="radio" data-ui="modo:${k}" aria-checked="${S.modoD === k}">${t}</button>`).join('')}</div>`;
+    if (S.vista === 'otras' && S.ampliada === 'isotopos') h = `<button type="button" class="boton-suelto boton-accion" data-ui="carbono">${i18n.t('Ir al carbono')}</button>`;
+    if (G.movil && S.vista !== 'otras') h += `<div class="carril mitades" role="radiogroup" aria-label="${i18n.t('Mitad de la tabla')}"><button type="button" class="carril-btn" role="radio" data-ui="mitad:0" aria-checked="${!S.mitad}">${i18n.t('Grupos 1–9')}</button><button type="button" class="carril-btn" role="radio" data-ui="mitad:1" aria-checked="${!!S.mitad}">10–18</button></div>`;
+    h += `<button type="button" class="boton-suelto boton-redondo solo-movil-b" data-reenvia="btn-ayuda" aria-label="${i18n.t('Ayuda')}">?</button><button type="button" class="boton-suelto boton-redondo solo-movil-b boton-retos" data-reenvia="btn-retos" aria-label="${i18n.t('Retos')}"><span aria-hidden="true">★</span></button>`;
     if (ac.dataset.firma !== h) { const foco = document.activeElement && ac.contains(document.activeElement) ? document.activeElement.dataset.ui : null; ac.innerHTML = h; ac.dataset.firma = h; if (foco) { const b = ac.querySelector(`[data-ui="${foco}"]`); if (b) b.focus(); } }
 }
 function iniciarUI() {
@@ -422,19 +422,19 @@ function parametrosClase(p) {
     if (S.filaIso) p.set('fila', S.filaIso);
 }
 function notaClase(partes) {
-    const nv = { familias: 'Familias', estado: 'Estado', descubrimiento: 'Descubrimiento', diaria: 'En la vida diaria', otras: 'Otras tablas' }[S.vista];
-    partes.push('la vista ' + nv);
+    const nv = { familias: i18n.t("Familias"), estado: i18n.t("Estado"), descubrimiento: i18n.t("Descubrimiento"), diaria: i18n.t("En la vida diaria"), otras: i18n.t("Otras tablas") }[S.vista];
+    partes.push(i18n.t("la vista {0}", { 0: nv }));
     const s = S.sel;
-    if (s && s.t === 'grupo') partes.push('con el grupo ' + s.g + ' explicado');
-    if (s && s.t === 'periodo') partes.push('con el periodo ' + s.p + ' explicado');
-    if (s && s.t === 'el') partes.push('con la ficha del ' + nombre(s.z));
-    if (S.vista === 'estado') partes.push(`a ${fmtT(S.T)} °C`);
-    if (S.vista === 'descubrimiento') partes.push(`en ${S.anio}`);
-    if (S.ampliada) partes.push('con «' + OTRAS.find(o => o[0] === S.ampliada)[1] + '» ampliada');
+    if (s && s.t === 'grupo') partes.push(i18n.t("con el grupo {0} explicado", { 0: s.g }));
+    if (s && s.t === 'periodo') partes.push(i18n.t("con el periodo {0} explicado", { 0: s.p }));
+    if (s && s.t === 'el') partes.push(i18n.t("con la ficha del {0}", { 0: nombre(s.z) }));
+    if (S.vista === 'estado') partes.push(i18n.t('a {0} °C', { 0: fmtT(S.T) }));
+    if (S.vista === 'descubrimiento') partes.push(i18n.t('en {0}', { 0: S.anio }));
+    if (S.ampliada) partes.push(i18n.t("con «{0}» ampliada", { 0: OTRAS.find(o => o[0] === S.ampliada)[1] }));
 }
 function leerDireccion() {
     const si = (v) => ['1', 'si', 'sí', 'true'].includes(v);
-    const zDe = (v) => { const n = parseInt(v, 10); if (n >= 1 && n <= 118) return n; const i = EL.findIndex(e => e.s.toLowerCase() === v || e.n[0] === v); return i >= 0 ? i + 1 : null; };
+    const zDe = (v) => { const n = parseInt(v, 10); if (n >= 1 && n <= 118) return n; const i = EL.findIndex(e => e.s.toLowerCase() === v || e.n[0] === v || e.n[LI] === v); return i >= 0 ? i + 1 : null; };
     aplicarParametrosUrl({
         tema: (v) => { const k = { simulaciencia: 'marca', marca: 'marca', claro: 'light', oscuro: 'dark', contraste: 'contrast' }[v]; const b = k && document.querySelector(`.theme-opt[data-theme="${k}"]`); if (b) b.click(); },
         vista: (v) => { const k = { familias: 'familias', estado: 'estado', descubrimiento: 'descubrimiento', diaria: 'diaria', 'vida-diaria': 'diaria', vida: 'diaria', otras: 'otras', 'otras-tablas': 'otras' }[v]; if (k) S.vista = k; },
@@ -466,7 +466,7 @@ function iniciar() {
     iniciarUI();
     iniciarEventos();
     iniciarEnlaceClase({ ruta: 'tabla-periodica', parametros: parametrosClase, nota: notaClase });
-    ayudaTeclado('panel-ayuda', ['Flechas: moverse por la tabla; Intro: abrir la casilla']);
+    ayudaTeclado('panel-ayuda', [i18n.t("Flechas: moverse por la tabla; Intro: abrir la casilla")]);
     leerDireccion();
     if (S.vista === 'estado') { const ga = estadoEn(31, S.T) === 'l' && estadoEn(55, S.T) === 'l'; if (ga && !new URLSearchParams(location.search).has('t')) { S.sello = { t0: 0 }; S._tSello = setTimeout(() => { S.sello = null; render(); }, 3200); } }
     S.giro = false;

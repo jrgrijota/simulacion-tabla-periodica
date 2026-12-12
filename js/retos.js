@@ -3,9 +3,9 @@
 const RETOS_ESCENA = crearRetos({
     clave: 'simulaciencia-tabla-periodica-retos',
     retos: [
-        { id: 'gp', txt: 'Abre la explicación de un grupo y la de un periodo.', n: 2, pista: 'Toca los números de arriba (grupos) y los de la izquierda (periodos).' },
-        { id: 'bromo', txt: 'Encuentra una temperatura a la que el bromo ya es gas y el mercurio sigue líquido.', pista: 'En Estado, mueve el termómetro despacio por encima de 0 °C.' },
-        { id: 'huecos', txt: 'Viaja a 1869 y toca los tres huecos que dejó Mendeléyev.', n: 3, pista: 'En Descubrimiento, pulsa «1869 · Mendeléyev» y busca los «?».' },
+        { id: 'gp', txt: i18n.t("Abre la explicación de un grupo y la de un periodo."), n: 2, pista: i18n.t("Toca los números de arriba (grupos) y los de la izquierda (periodos).") },
+        { id: 'bromo', txt: i18n.t("Encuentra una temperatura a la que el bromo ya es gas y el mercurio sigue líquido."), pista: i18n.t("En Estado, mueve el termómetro despacio por encima de 0 °C.") },
+        { id: 'huecos', txt: i18n.t("Viaja a 1869 y toca los tres huecos que dejó Mendeléyev."), n: 3, pista: i18n.t("En Descubrimiento, pulsa «1869 · Mendeléyev» y busca los «?».") },
     ],
     progreso: (r, d) => r.id === 'gp' ? ((d.hechos.grupo ? 1 : 0) + (d.hechos.periodo ? 1 : 0)) / 2 : r.id === 'huecos' ? Math.min(3, ['h21', 'h31', 'h32'].filter(k => d.hechos[k]).length) / 3 : (d.hechos[r.id] ? 1 : 0),
 });
