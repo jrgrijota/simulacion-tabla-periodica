@@ -32,7 +32,7 @@ const periodoDe = (Z) => { const f = pos(Z)[0]; return f > 7 ? f - 3 : f; };
 const grupoDe = (Z) => { const [f, g] = pos(Z); return f > 7 ? null : g; };
 const bloqueDe = (Z) => { const [f, g] = pos(Z); if (f > 7) return 'f'; if (Z === 2 || g <= 2) return 's'; if (g <= 12) return 'd'; return 'p'; };
 const zEn = (f, g) => { for (let z = 1; z <= 118; z++) { const [a, b] = pos(z); if (a === f && b === g) return z; } return null; };
-const LI = { es: 0, en: 1, ca: 2, eu: 3, gl: 4 }[i18n.lang] || 0; const nombre = (Z) => EL[Z - 1].n[LI]; const elNombre = (Z) => { const n = nombre(Z); return i18n.lang === 'ca' ? (/^[aeiouàèéíòóúh]/i.test(n) ? 'l\u2019' + n : 'el ' + n) : n; }; const nomIso = (Z, A) => { let n = nombre(Z); if (i18n.lang === 'eu') n = n.replace(/a$/, '').replace(/rr$/, 'r'); return n + '-' + A; };
+const LI = { es: 0, en: 1, ca: 2, va: 2, eu: 3, gl: 4 }[i18n.lang] || 0; const nombre = (Z) => EL[Z - 1].n[LI]; const elNombre = (Z) => { const n = nombre(Z); return i18n.lang === 'ca' ? (/^[aeiouàèéíòóúh]/i.test(n) ? 'l\u2019' + n : 'el ' + n) : n; }; const nomIso = (Z, A) => { let n = nombre(Z); if (i18n.lang === 'eu') n = n.replace(/a$/, '').replace(/rr$/, 'r'); return n + '-' + A; };
 const Nombre = (Z) => nombre(Z)[0].toUpperCase() + nombre(Z).slice(1);
 const masaTxt = (Z) => { const m = EL[Z - 1].m; return typeof m === 'string' ? m : fmt(m, m < 100 ? 3 : 2); };
 const RADIO = [53,31,167,112,87,67,56,48,42,38,190,145,118,111,98,88,79,71,243,194,184,176,171,166,161,156,152,149,145,142,136,125,114,103,94,88,
