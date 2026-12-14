@@ -1,0 +1,107 @@
+/* ════════════════════════════════════════════════════
+   ESCENA PROPIA DE «LA TABLA DE SIMULACIENCIA»
+   Lo común (cabecera, carril, botones, paneles, retos, móvil) está en
+   css/escena-comun.css, que se carga antes. La tabla es un SVG.
+════════════════════════════════════════════════════ */
+[hidden] { display: none !important; }
+.solo-movil-b { display: none !important; }
+.solo-corto { display: none; }
+
+/* ── Cabecera: cinco vistas ── */
+.barra-sup .vistas .carril-btn { padding: 0 14px; }
+@media (max-width: 1400px) and (min-width: 761px) {
+    .solo-largo { display: none; } .solo-corto { display: inline; }
+    .barra-sup .vistas .carril-btn { padding: 0 10px; }
+}
+@media (max-width: 1240px) and (min-width: 761px) { .marca-sim h1 { display: none; } }
+
+/* ── Fila de contexto ── */
+body .barra-sus { min-height: 54px; gap: 10px 12px; flex-wrap: wrap; }
+body .barra-sus .sus-info { margin: 0; font-size: .95rem; line-height: 1.25; min-width: 150px; flex: 1 1 360px; display: flex; flex-direction: column; }
+body .barra-sus .sus-info strong { font-weight: 600; font-size: 1.02rem; color: var(--title); }
+body .barra-sus .sus-info em { font-style: normal; font-size: .95rem; color: var(--muted); }
+.acciones-sim { display: flex; gap: 12px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+.acciones-sim .boton-accion { min-width: 220px; color: var(--accent) !important; font-size: 1.02rem; }
+.boton-accion.activo { background: #3a3410 !important; border-color: #ffd84a !important; color: #ffd84a !important; }
+body.theme-light .boton-accion.activo, body.theme-marca .boton-accion.activo { background: #fff4c2 !important; color: #6b4a00 !important; border-color: #b88a00 !important; }
+body.theme-contrast .boton-accion.activo { background: #000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }
+/* Interruptores (botón con perilla) */
+.interruptor { display: inline-flex; align-items: center; gap: 10px; padding: 0 16px 0 10px; }
+.interruptor .perilla { position: relative; width: 44px; height: 24px; border-radius: 12px; background: var(--hundido, #0e2b45); border: 1.5px solid var(--border); flex: none; transition: background .2s; }
+.interruptor .perilla::after { content: ''; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #8fb3d1; border: 1.5px solid #071a2b; transition: left .2s; }
+.interruptor[aria-pressed="true"] .perilla { background: var(--accent); }
+.interruptor[aria-pressed="true"] .perilla::after { left: 22px; background: #fff; }
+.interruptor[aria-pressed="false"] { color: var(--muted) !important; }
+.carril.modo-d .carril-btn, .carril.mitades .carril-btn { padding: 0 14px; }
+
+/* ── El lienzo SVG ── */
+.lienzo-tabla { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; touch-action: manipulation; font-family: Fredoka, system-ui, sans-serif; overflow: visible; }
+body.theme-contrast .lienzo-tabla, body.theme-marca .lienzo-tabla { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.lienzo-tabla .sys { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.lienzo-tabla .cas, .lienzo-tabla .btn-lienzo, .lienzo-tabla .cas-mini, .lienzo-tabla .nuc, .lienzo-tabla .desliz { cursor: pointer; outline: none; }
+.lienzo-tabla .desliz { cursor: ew-resize; touch-action: none; }
+.lienzo-tabla .cas:hover > rect:nth-of-type(3), .lienzo-tabla .cas:focus-visible > rect:nth-of-type(3) { stroke-width: 3.4; }
+.lienzo-tabla .cas:focus-visible, .lienzo-tabla .btn-lienzo:focus-visible, .lienzo-tabla .cas-mini:focus-visible, .lienzo-tabla .nuc:focus-visible, .lienzo-tabla .desliz:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.lienzo-tabla .btn-lienzo:hover > rect, .lienzo-tabla .marco:hover > rect:nth-of-type(2) { filter: brightness(1.15); }
+.lienzo-tabla .cas-mini:hover { filter: brightness(1.2); }
+
+/* Giro en cascada al cambiar de vista (≤ 0,6 s; nada si se pide menos movimiento) */
+.lienzo-tabla .cas.gira { transform-box: fill-box; transform-origin: center; animation: giro .3s ease-out both; }
+@keyframes giro { from { transform: perspective(400px) rotateY(88deg); opacity: .2; } to { transform: none; opacity: 1; } }
+/* Las pastillas laten suave la primera vez */
+.lienzo-tabla .pastilla.late > rect:nth-of-type(2) { animation: late 1.8s ease-in-out 3; }
+@keyframes late { 50% { stroke: #ffd84a; stroke-width: 2.6; } }
+/* Partículas de Estado: vibran, ruedan o vuelan */
+.lienzo-tabla .p-s circle { animation: vibra .5s ease-in-out infinite alternate; transform-box: fill-box; }
+@keyframes vibra { to { transform: translate(.6px, -.5px); } }
+@keyframes rueda { 50% { transform: translate(1.6px, -1px); } }
+@keyframes vuela { 33% { transform: translate(2.5px, -2px); } 66% { transform: translate(-2px, 1.5px); } }
+/* Sello del momento clave: aparece, se queda y se encoge hacia el recuento */
+.lienzo-tabla .sello-lienzo.sello-vivo { animation: sello 3.2s ease-in-out both; transform-box: view-box; }
+.lienzo-tabla g.sello-vivo:not(.sello-lienzo) { animation: flechas 3.2s ease-in-out both; }
+@keyframes sello { 0% { transform: scale(.4); opacity: 0; } 10% { transform: scale(1.06); opacity: 1; } 16%, 78% { transform: scale(1); opacity: 1; } 100% { transform: translate(420px, -190px) scale(.15); opacity: 0; } }
+@keyframes flechas { 0%, 8% { opacity: 0; } 16%, 75% { opacity: 1; } 100% { opacity: 0; } }
+/* Las casillas de la tabla larga viajan desde la tabla de siempre */
+.lienzo-tabla .cas-mini.viaja { transform: translate(var(--dx), var(--dy)); opacity: .3; }
+.lienzo-tabla .cas-mini.viaja.llega { transform: none; opacity: 1; transition: transform .6s cubic-bezier(.3, .8, .3, 1), opacity .6s; }
+.lienzo-tabla .hoja { animation: sube .35s ease-out both; }
+@keyframes sube { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .lienzo-tabla *, .lienzo-tabla .cas.gira { animation: none !important; transition: none !important; }
+}
+
+/* ── Cómo usar: Piensa y comprueba ── */
+.panel-ayuda .piensa h3 { margin: 0 0 6px; font-size: 1rem; }
+.panel-ayuda .piensa details { margin: 6px 0; }
+.panel-ayuda .piensa summary { cursor: pointer; font-weight: 600; }
+.panel-ayuda .piensa p { margin: 6px 0 4px 16px; }
+
+/* ── Sello simulaciencia.es girado en vertical (lo coloca js/escena.js) ── */
+.sc-sello.sc-vertical { transform-origin: 50% 50%; }
+body:not(.theme-contrast):not(.theme-marca) .barra-sup .theme-btn { width: 40px; height: 40px; border-width: 1.5px; box-shadow: 0 3px 0 var(--boton-sombra); }
+body:not(.theme-contrast):not(.theme-marca) .barra-sup .theme-panel { top: 50px; right: 0; bottom: auto; }
+
+/* ── Móvil ── */
+@media (max-width: 760px) {
+    .barra-sup { grid-template-columns: 1fr auto; }
+    .barra-sup .vistas { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; flex-wrap: wrap; height: auto; border-radius: 22px; row-gap: 2px; }
+    .barra-sup .vistas .carril-btn { flex: 1 0 30%; justify-content: center; padding: 0 8px; font-size: .9rem; }
+    .solo-largo { display: none; } .solo-corto { display: inline; }
+    .marca-sim h1 { font-size: 1.12rem; }
+    .barra-sup #btn-ayuda, .barra-sup #btn-retos, .barra-sup #btn-enlace, .barra-sup #btn-pantalla { position: absolute; width: 1px; height: 1px; min-width: 0; padding: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+    .solo-movil-b { display: inline-flex !important; }
+    body .barra-sus { flex-wrap: wrap; min-height: 0; gap: 10px 8px; }
+    body .barra-sus .sus-info { flex: 1 1 100%; font-size: .85rem; }
+    body .barra-sus .sus-info strong { font-size: .9rem; }
+    body .barra-sus .sus-info em { display: none; }
+    .acciones-sim { flex: 1 1 100%; gap: 6px; margin: 0; }
+    .acciones-sim .boton-accion { flex: 1; min-width: 0; }
+    .acciones-sim .interruptor { flex: 1 1 45%; font-size: .85rem; padding: 0 8px 0 6px; }
+    .acciones-sim .carril { flex: 1 1 100%; display: flex; }
+    .acciones-sim .carril .carril-btn { flex: 1; min-width: 0; padding: 0 4px; font-size: .85rem; justify-content: center; }
+    .acciones-sim .boton-redondo { min-width: 40px; width: 40px; padding: 0; }
+}
+@media (min-width: 761px) {
+    body.theme-marca .marca-sim h1 { font-size: 1.45rem; white-space: nowrap; }
+    body.theme-marca .barra-sup .vistas .carril-btn { padding: 0 10px; }
+}
