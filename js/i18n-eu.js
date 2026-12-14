@@ -855,5 +855,8 @@ window.I18N_EU = {
   "Más simulaciones en simulaciencia.es": "Simulazio gehiago simulaciencia.es webgunean",
   "bombillas": "bonbillak",
   "medicina": "medikuntza",
-  "joyas": "bitxiak"
+  "joyas": "bitxiak",
+  "Ocultar": "Ezkutatu",
+  "conseguido": "lortua",
+  "pendiente": "egiteke"
 };

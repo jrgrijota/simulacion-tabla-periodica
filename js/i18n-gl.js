@@ -788,5 +788,8 @@ window.I18N_GL = {
   "ayuda-7": "<strong>Masas atómicas:</strong> IUPAC. Entre corchetes, o número másico do isótopo máis duradeiro, para os elementos sen isótopos estables.",
   "Más simulaciones en simulaciencia.es": "Máis simulacións en simulaciencia.es",
   "bombillas": "lámpadas",
-  "joyas": "xoias"
+  "joyas": "xoias",
+  "Ocultar": "Agochar",
+  "conseguido": "conseguido",
+  "pendiente": "pendente"
 };
