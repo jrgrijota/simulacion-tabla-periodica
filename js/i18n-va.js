@@ -849,5 +849,7 @@ window.I18N_VA = {
   "ayuda-7": "<strong>Masses atòmiques:</strong> IUPAC. Entre claudàtors, el nombre màssic de l'isòtop més durador, per als elements sense isòtops estables.",
   "Más simulaciones en simulaciencia.es": "Més simulacions a simulaciencia.es",
   "bombillas": "bombetes",
-  "joyas": "joies"
+  "joyas": "joies",
+  "Qué se ve": "Què es veu",
+  "Ocultar": "Amaga"
 };

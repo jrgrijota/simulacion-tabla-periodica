@@ -870,5 +870,7 @@ window.I18N_PT = {
   "medicina": "medicina",
   "joyas": "joias",
   "pendiente": "pendente",
-  "Austria": "Áustria"
+  "Austria": "Áustria",
+  "Qué se ve": "O que se vê",
+  "Ocultar": "Ocultar"
 };

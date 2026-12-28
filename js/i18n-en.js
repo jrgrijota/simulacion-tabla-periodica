@@ -867,5 +867,7 @@ window.I18N_EN = {
   "Más simulaciones en simulaciencia.es": "More simulations at simulaciencia.es",
   "bombillas": "light bulbs",
   "medicina": "medicine",
-  "joyas": "jewellery"
+  "joyas": "jewellery",
+  "Qué se ve": "What you see",
+  "Ocultar": "Hide"
 };
